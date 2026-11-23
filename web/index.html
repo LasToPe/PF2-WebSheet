@@ -1152,7 +1152,7 @@
                                 <prof-container id="spell-attack" label=""></prof-container>
                                 <div class="stat-math-group">
                                     <div class="calc-input-container">
-                                        <input id="spell-attack-key" data-stat="spell-attack" data-calc="attr"
+                                        <input id="spell-attack-key" data-stat="spell-attack" data-calc="key"
                                             type="number"> <!-- IMPORTANT: Missing key selector, editable for now -->
                                         <span class="plus-minus-spacer">+</span>
                                         <input id="spell-attack-prof" data-stat="spell-attack" data-calc="prof"
@@ -1180,7 +1180,7 @@
                                         <input id="spell-dc-base" data-stat="spell-dc" data-calc="base" type="number"
                                             value="10" readonly>
                                         <span class="plus-minus-spacer">+</span>
-                                        <input id="spell-dc-key" data-stat="spell-dc" data-calc="attr" type="number"> <!-- IMPORTANT: Missing key selector, editable for now -->
+                                        <input id="spell-dc-key" data-stat="spell-dc" data-calc="key" type="number"> <!-- IMPORTANT: Missing key selector, editable for now -->
                                         <span class="plus-minus-spacer">+</span>
                                         <input id="spell-dc-prof" data-stat="spell-dc" data-calc="prof" type="number"
                                             readonly>
@@ -1450,8 +1450,6 @@
                 <input type="text" id="{{id}}-cost" name="{{id}}-cost" class="spell-cell-cost">
             </div>
         </template>
-
-        <script type="module" src="./modules/spells.js"></script>
     </page>
 </body>
 
