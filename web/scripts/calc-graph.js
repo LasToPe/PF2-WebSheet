@@ -165,4 +165,64 @@ export class CalculationEngine {
     const listeners = this.subscribers.get(key) || [];
     listeners.forEach(fn => fn(value));
   }
+
+  exportSources() {
+    const sources = {};
+    for (const [key, node] of this.nodes.entries()) {
+      if (node.computeFn === null) {
+        sources[key] = node.value;
+      }
+    }
+    return sources;
+  }
+
+  loadSources(sourceMap) {
+    if (!sourceMap || typeof sourceMap !== 'object') return;
+
+    for (const [key, value] of Object.entries(sourceMap)) {
+      const node = this._getOrCreateNode(key);
+      // Only restore source nodes; formulas will be recomputed
+      if (node.computeFn === null) {
+        node.value = value;
+        this.notify(key, value);
+      }
+    }
+
+    this.recalculateAll();
+  }
+
+  recalculateAll() {
+    const inDegree = new Map();
+
+    for (const [key, node] of this.nodes.entries()) {
+      const uniqueDeps = new Set(node.dependencies);
+      inDegree.set(key, uniqueDeps.size);
+    }
+
+    const queue = [];
+    for (const [key, degree] of inDegree.entries()) {
+      if (degree === 0) queue.push(key);
+    }
+
+    let head = 0;
+    while (head < queue.length) {
+      const key = queue[head++];
+      const node = this.nodes.get(key);
+      if (!node) continue;
+
+      if (node.computeFn) {
+        node.value = node.computeFn(this.getValues(node.dependencies));
+        this.notify(key, node.value);
+      }
+
+      for (const depKey of node.dependents) {
+        const nextDegree = inDegree.get(depKey) - 1;
+        inDegree.set(depKey, nextDegree);
+        if (nextDegree === 0) {
+          queue.push(depKey);
+        }
+      }
+    }
+  }
+  
 }

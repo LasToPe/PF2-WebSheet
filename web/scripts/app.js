@@ -1,0 +1,74 @@
+import { CalculationEngine } from './calc-graph.js';
+import {
+    initStorage,
+    scheduleSave,
+    saveSheetNow,
+} from './storage.js';
+
+import { initMenuUI } from '../modules/menu-ui.js';
+
+import { initAttributes } from '../modules/attributes.js';
+import { initArmorAndShield } from '../modules/armor.js';
+import { initSaves } from '../modules/saves.js';
+import { initSkills } from '../modules/skills.js';
+import { initPerception } from '../modules/perception.js';
+import { initWeapons } from '../modules/weapons.js';
+import { initClassDC } from '../modules/class-dc.js';
+import { initInventory } from '../modules/inventory.js';
+import { initSpells } from '../modules/spells.js';
+
+// Export a single shared instance
+export const engine = new CalculationEngine();
+
+// Register global roots immediately so downstream formulas don't compute against undefined
+engine.registerSource('level', 1);
+['str', 'dex', 'con', 'int', 'wis', 'cha'].forEach(attr => {
+    engine.registerSource(attr, 0);
+});
+
+function handleFieldUpdate(target) {
+    if (!target) return;
+
+    const { stat, calc } = target.dataset;
+    if (stat) {
+        const key = calc && calc !== 'attr' ? target.id : stat;
+        const val = target.type === 'number' ? (Number(target.value) || 0) : target.value;
+        engine.updateSource(key, val);
+    }
+
+    scheduleSave(engine);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    // Initialize global root inputs (Tier 0)
+    const levelInput = document.getElementById('level');
+    const initialLevel = Number(levelInput?.value) || 1;
+    engine.registerSource('level', initialLevel);
+
+    // Initialize UI modules in dependency order
+    initAttributes(engine);
+    initArmorAndShield(engine);
+    initSaves(engine);
+    initSkills(engine);
+    initPerception(engine);
+    initWeapons(engine);
+    initClassDC(engine);
+    initInventory(engine);
+    initSpells(engine);
+
+    initStorage(engine);
+
+    initMenuUI(engine);
+
+    // Attach global delegation listener for user edits
+    document.addEventListener('input', (e) => handleFieldUpdate(e.target));
+    document.addEventListener('change', (e) => handleFieldUpdate(e.target));
+
+    document.addEventListener('prof-change', (e) => {
+        const { id, rank } = e.detail; // rank is 0, 2, 4, 6, or 8
+        engine.updateSource(`${id}-rank`, rank);
+        scheduleSave(engine);
+    });
+
+    window.addEventListener('beforeunload', () => saveSheetNow(engine));
+});
