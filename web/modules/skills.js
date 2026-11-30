@@ -7,7 +7,7 @@ const SKILLS_DATA = [
     { id: 'crafting', label: 'Crafting', attr: 'Int' },
     { id: 'deception', label: 'Deception', attr: 'Cha' },
     { id: 'diplomacy', label: 'Diplomacy', attr: 'Cha' },
-    { id: 'Intimidation', label: 'Intimidation', attr: 'Cha' },
+    { id: 'intimidation', label: 'Intimidation', attr: 'Cha' },
     { id: 'lore-1', label: 'Lore', attr: 'Int' },
     { id: 'lore-2', label: 'Lore', attr: 'Int' },
     { id: 'medicine', label: 'Medicine', attr: 'Wis' },
