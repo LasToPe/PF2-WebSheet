@@ -53,16 +53,30 @@ class ProficiencyContainer extends HTMLElement {
     }
 
     set value(levelId) {
+        const normalized = this.profLevels.some(l => l.id === levelId) ? levelId : 'untrained';
         const radios = this.shadowRoot.querySelectorAll('input[type="radio"]');
+        let matchedRadio = null;
+
         radios.forEach(radio => {
-            radio.checked = radio.value === levelId;
+            const isMatch = radio.value === normalized;
+            radio.checked = isMatch;
+            if (isMatch) matchedRadio = radio;
         });
+
+        this._lastCheckedRadio = matchedRadio;
+        this.dataset.prof = normalized;
         this.dataset.prof = levelId;
     }
 
     get rank() {
         const checked = this.shadowRoot.querySelector('input[type="radio"]:checked');
         return checked ? Number(checked.dataset.bonus) : 0;
+    }
+
+    set rank(bonus) {
+        const numericBonus = Number(bonus) || 0;
+        const level = this.profLevels.find(l => l.bonus === numericBonus);
+        this.value = level ? level.id : 'untrained';
     }
 
     connectedCallback() {

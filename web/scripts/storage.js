@@ -22,6 +22,12 @@ function generateId() {
 
 function getEngineKey(el) {
   const { stat, calc } = el.dataset;
+
+  if (el.tagName === 'PROF-CONTAINER') {
+    const baseId = el.id || el.componentId || stat;
+    return baseId.endsWith('-rank') ? baseId : `${baseId}-rank`;
+  }
+
   return stat ? (calc && calc !== 'attr' ? el.id : stat) : el.id;
 }
 
@@ -51,7 +57,12 @@ function restorePlainFields(fields = {}, engine) {
     if (!isPlainField(el, engine)) return;
 
     const savedValue = el.id in fields ? fields[el.id] : '';
-    el.value = savedValue ?? '';
+
+    if (el.type === 'checkbox' || el.type === 'radio') {
+      el.checked = Boolean(savedValue);
+    } else {
+      el.value = savedValue ?? '';
+    }
   });
 }
 
@@ -62,7 +73,13 @@ function restoreEngineInputs(sources = {}) {
     const key = getEngineKey(el);
     if (!(key in sources)) return;
 
-    el.value = sources[key];
+    if (el.tagName === 'PROF-CONTAINER') {
+      el.rank = sources[key];
+    } else if (el.type === 'checkbox' || el.type === 'radio') {
+      el.checked = Boolean(sources[key]);
+    } else {
+      el.value = sources[key];
+    }
   });
 }
 
@@ -351,7 +368,7 @@ export function duplicateActiveCharacter(engine, dynamicModules = {}) {
   copy.updatedAt = now;
 
   if (copy.fields && 'character-name' in copy.fields && copy.fields['character-name']) {
-    copy.fields[key] = `${copy.fields[key]} (Copy)`;
+    copy.fields['character-name'] = `${copy.fields['character-name']} (Copy)`;
   }
 
   activeCharacterId = newId;

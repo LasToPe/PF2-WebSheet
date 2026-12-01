@@ -27,7 +27,9 @@ engine.registerSource('level', 1);
 });
 
 function handleFieldUpdate(target) {
-    if (!target) return;
+    if (!target || target.tagName === 'PROF-CONTAINER' || target.dataset.calc === 'rank') {
+        return;        
+    } 
 
     const { stat, calc } = target.dataset;
     if (stat) {
