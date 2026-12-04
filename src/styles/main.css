@@ -171,3 +171,23 @@ textarea:focus {
 }
 
 /* #endregion */
+
+.calc-labels .key-attr-select {
+    -webkit-appearance: none;
+    appearance: none;
+
+    font-size: 0.5em;
+    font-weight: bold;
+    border: none;
+    border-bottom: 1px solid currentColor;
+    cursor: pointer;
+    text-align: center;
+    text-align-last: center;
+}
+
+.calc-labels .key-attr-select:hover,
+.calc-labels .key-attr-select:focus-visible {
+    background-color: rgba(0, 0, 0, 0.06);
+    border-bottom-style: solid;
+    outline: none;
+}

@@ -1244,7 +1244,8 @@
     }
 
     .calc-input-container.class-dc-calc>input,
-    .calc-input-container.class-dc-calc+.calc-labels.class-dc-calc>label {
+    .calc-input-container.class-dc-calc+.calc-labels.class-dc-calc>label,
+    .calc-input-container.class-dc-calc+.calc-labels.class-dc-calc>select {
         width: 25%;
     }
 

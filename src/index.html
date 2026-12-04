@@ -574,8 +574,7 @@
                             <input id="class-dc-base" data-stat="class-dc" data-calc="base" type="number" value="10"
                                 readonly />
                             <span class="plus-minus-spacer">+</span>
-                            <input id="class-dc-key" data-stat="class-dc" data-calc="key" type="number" />
-                            <!-- IMPORTANT: Key selector not available, editable for now -->
+                            <input id="class-dc-key" data-stat="class-dc" data-calc="key" type="number" readonly />
                             <span class="plus-minus-spacer">+</span>
                             <input id="class-dc-prof" data-stat="class-dc" data-calc="prof" type="number" />
                             <!-- IMPORTANT: Add proficiency selector or similar later... -->
@@ -585,7 +584,16 @@
                         </div>
                         <div class="calc-labels class-dc-calc">
                             <label>Base</label>
-                            <label>Key</label>
+                            <select id="class-dc-key-attr" name="class-dc-key-attr" data-stat="class-dc"
+                                data-calc="key-attr" class="key-attr-select">
+                                <option value="">Key</option>
+                                <option value="str">Str</option>
+                                <option value="dex">Dex</option>
+                                <option value="con">Con</option>
+                                <option value="int">Int</option>
+                                <option value="wis">Wis</option>
+                                <option value="cha">Cha</option>
+                            </select>
                             <label>Prof</label>
                             <label>Item</label>
                         </div>
@@ -1175,13 +1183,22 @@
                                 <div class="stat-math-group">
                                     <div class="calc-input-container">
                                         <input id="spell-attack-key" data-stat="spell-attack" data-calc="key"
-                                            type="number"> <!-- IMPORTANT: Missing key selector, editable for now -->
+                                            type="number" readonly>
                                         <span class="plus-minus-spacer">+</span>
                                         <input id="spell-attack-prof" data-stat="spell-attack" data-calc="prof"
                                             type="number" readonly>
                                     </div>
                                     <div class="calc-labels">
-                                        <label>Key</label>
+                                        <select id="spell-attack-key-attr" name="spell-attack-key-attr"
+                                            data-stat="spell-key-attr" class="key-attr-select">
+                                            <option value="">Key</option>
+                                            <option value="str">Str</option>
+                                            <option value="dex">Dex</option>
+                                            <option value="con">Con</option>
+                                            <option value="int">Int</option>
+                                            <option value="wis">Wis</option>
+                                            <option value="cha">Cha</option>
+                                        </select>
                                         <label>Prof</label>
                                     </div>
                                 </div>
@@ -1202,15 +1219,23 @@
                                         <input id="spell-dc-base" data-stat="spell-dc" data-calc="base" type="number"
                                             value="10" readonly>
                                         <span class="plus-minus-spacer">+</span>
-                                        <input id="spell-dc-key" data-stat="spell-dc" data-calc="key" type="number">
-                                        <!-- IMPORTANT: Missing key selector, editable for now -->
+                                        <input id="spell-dc-key" data-stat="spell-dc" data-calc="key" type="number" readonly>
                                         <span class="plus-minus-spacer">+</span>
                                         <input id="spell-dc-prof" data-stat="spell-dc" data-calc="prof" type="number"
                                             readonly>
                                     </div>
                                     <div class="calc-labels">
                                         <label>Base</label>
-                                        <label>Key</label>
+                                        <select id="spell-dc-key-attr" name="spell-dc-key-attr"
+                                            data-stat="spell-key-attr" class="key-attr-select">
+                                            <option value="">Key</option>
+                                            <option value="str">Str</option>
+                                            <option value="dex">Dex</option>
+                                            <option value="con">Con</option>
+                                            <option value="int">Int</option>
+                                            <option value="wis">Wis</option>
+                                            <option value="cha">Cha</option>
+                                        </select>
                                         <label>Prof</label>
                                     </div>
                                 </div>

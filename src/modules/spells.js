@@ -138,6 +138,8 @@ function initDynamicSpellTables() {
     });
 }
 
+const ATTR_KEYS = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
+
 function setupSpellsNoded(engine) {
     if (!engine) {
         console.error("Calculation engine not attached.");
@@ -146,22 +148,29 @@ function setupSpellsNoded(engine) {
 
     // --- A. Register Sources ---
     engine.registerSource("spell-attack-rank", 0); // 0 = U, 2 = T, 4 = E, 6 = M, 8 = L
-
-    const attackKeyInput = document.getElementById("spell-attack-key");
-    const attackInitialKey = attackKeyInput && attackKeyInput.value !== "" ? Number(attackKeyInput.value) : 0;
-    engine.registerSource("spell-attack-key", attackInitialKey);
-
     engine.registerSource("spell-dc-rank", 0); // 0 = U, 2 = T, 4 = E, 6 = M, 8 = L
+
+    const attackKeySelect = document.getElementById("spell-attack-key-attr");
+    const dcKeySelect = document.getElementById("spell-dc-key-attr");
+    const initialKeyAttr = attackKeySelect?.value || dcKeySelect?.value || "";
+    engine.registerSource("spell-key-attr", initialKeyAttr);
 
     const dcBaseInput = document.getElementById("spell-dc-base");
     const dcInitialBase = dcBaseInput && dcBaseInput.value !== "" ? Number(dcBaseInput.value) : 10;
     engine.registerSource("spell-dc-base", dcInitialBase);
 
-    const dcKeyInput = document.getElementById("spell-dc-key");
-    const dcInitialKey = dcKeyInput && dcKeyInput.value !== "" ? Number(dcKeyInput.value) : 0;
-    engine.registerSource("spell-dc-key", dcInitialKey);
-
     // --- B. Register Formula Nodes ---
+    const resolveKeyAttr = (vals) => {
+        const attr = vals["spell-key-attr"];
+        return attr ? (vals[attr] || 0) : 0;
+    };
+
+    engine.registerFormula(
+        "spell-attack-key",
+        ["spell-key-attr", ...ATTR_KEYS],
+        resolveKeyAttr
+    );
+
     engine.registerFormula(
         "spell-attack-prof",
         ["level", "spell-attack-rank"],
@@ -176,6 +185,12 @@ function setupSpellsNoded(engine) {
         "spell-attack-total",
         ["spell-attack-key", "spell-attack-prof"],
         (vals) => (vals["spell-attack-key"] || 0) + (vals["spell-attack-prof"] || 0)
+    );
+
+    engine.registerFormula(
+        "spell-dc-key",
+        ["spell-key-attr", ...ATTR_KEYS],
+        resolveKeyAttr
     );
 
     engine.registerFormula(
@@ -208,9 +223,22 @@ function setupSpellsNoded(engine) {
         (vals) => Math.ceil((vals["level"] ? vals["level"] : 1) / 2)
     );
 
+    // Keep both spell key dropdowns synchronized
+    engine.subscribe("spell-key-attr", (val) => {
+        const normalized = val ?? "";
+        if (attackKeySelect && attackKeySelect.value !== normalized) {
+            attackKeySelect.value = normalized;
+        }
+        if (dcKeySelect && dcKeySelect.value !== normalized) {
+            dcKeySelect.value = normalized;
+        }
+    });
+
     // --- C. Subscribe Readonly Display Inputs ---
+    bindDisplayInput(engine, "spell-attack-key");
     bindDisplayInput(engine, "spell-attack-prof");
     bindDisplayInput(engine, "spell-attack-total");
+    bindDisplayInput(engine, "spell-dc-key");
     bindDisplayInput(engine, "spell-dc-prof");
     bindDisplayInput(engine, "spell-dc-total");
     bindDisplayInput(engine, "cantrip-rank");

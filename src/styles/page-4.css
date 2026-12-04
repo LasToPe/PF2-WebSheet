@@ -345,7 +345,8 @@
         font-size: 0.75rem;
     }
 
-    .stat-math-group .calc-labels label {
+    .stat-math-group .calc-labels label,
+    .stat-math-group .calc-labels select {
         width: 100%;
     }
 
