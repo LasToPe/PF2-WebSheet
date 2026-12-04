@@ -33,7 +33,7 @@ Designed to replicate the dense, structured look of traditional physical sheets 
 ```text
 PF2-WebSheet/
 ├── LICENSE             # Project license
-└── web/                # Application root
+└── src/                # Application root
     ├── index.html      # Main markup & entry point
     ├── assets/
     │   └── images/     # Logos, graphical UI elements
@@ -50,13 +50,13 @@ Because this project utilizes native JavaScript ES Modules, opening index.html d
 
 ### Option 1: VS Code Integrated Browser (Recommended)
 You can preview and interact with the sheet directly inside VS Code without installing third-party extensions:
-1. In the VS Code File Explorer, right-click `web/index.html`.
+1. In the VS Code File Explorer, right-click `src/index.html`.
 2. Select **Open in Integrated Browser** (or open `index.html` and click the **Open in Integrated Browser** globe icon in the editor tab toolbar).
 
 ### Option 2: Python 3 (CLI)
-From the root of the repository, navigate into the `web` folder and start the server:
+From the root of the repository, navigate into the `src` folder and start the server:
 ```bash
-cd web
+cd src
 python3 -m http.server 8000
 ```
 Open your browser to: [http://localhost:8000](http://localhost:8000)
@@ -64,7 +64,7 @@ Open your browser to: [http://localhost:8000](http://localhost:8000)
 ### Option 3: Node / NPX
 If you have Node.js installed:
 ```bash
-cd web
+cd src
 npx serve .
 ```
 
