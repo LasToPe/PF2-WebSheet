@@ -100,32 +100,54 @@ function initShield(engine) {
     const hpInput = document.getElementById('shield-hp');
     const btInput = document.getElementById('shield-bt');
 
-    engine.registerSource('shield-ac-bonus', getNumericValue(acBonusInput, 0));
-    engine.registerSource('shield-hardness', getNumericValue(hardnessInput, 0));
-    engine.registerSource('shield-max-hp', getNumericValue(maxHpInput, 0));
-    engine.registerSource('shield-hp', getNumericValue(hpInput, 0));
+    engine.registerSource('shield-ac', getNumericValue(acBonusInput, null));
+    engine.registerSource('shield-hardness', getNumericValue(hardnessInput, null));
+    engine.registerSource('shield-max-hp', getNumericValue(maxHpInput, null));
+    engine.registerSource('shield-hp', getNumericValue(hpInput, null));
 
     // --- B. Register Formula Nodes ---
+
+    engine.registerFormula(
+        'shield-active',
+        ['shield-ac'],
+        (vals) => vals['shield-ac'] != null
+    );
 
     // Broken Threshold (BT) = floor(Max HP / 2)
     engine.registerFormula(
         'shield-bt',
-        ['shield-max-hp'],
-        (vals) => Math.floor((vals['shield-max-hp'] || 0) / 2)
+        ['shield-active', 'shield-max-hp'],
+        (vals) => {
+            if (!vals['shield-active'] || vals['shield-max-hp'] == null) {
+                return null;
+            }
+            return Math.floor(vals['shield-max-hp'] / 2);
+        }
     );
 
     // --- C. Subscribe Display Input ---
     if (btInput) {
         engine.subscribe('shield-bt', (val) => {
             if (document.activeElement !== btInput) {
-                btInput.value = val;
+                btInput.value = val ?? '';
             }
         });
-
-        if (maxHpInput && maxHpInput.value !== '') {
-            btInput.value = engine.get('shield-bt');
-        }
     }
+
+    const sync = (isActive) => {
+        [
+            { key: 'shield-hardness', input: hardnessInput },
+            { key: 'shield-max-hp', input: maxHpInput },
+            { key: 'shield-hp', input: hpInput },
+        ].forEach(({ key, input }) => {
+            if (!input || document.activeElement === input) return;
+            input.disabled = !isActive;
+            input.value = isActive ? (engine.get(key) ?? '') : '';
+        });
+    };
+
+    engine.subscribe('shield-active', sync);
+    sync(engine.get('shield-active'));
 }
 
 function getNumericValue(input, fallback = 0) {

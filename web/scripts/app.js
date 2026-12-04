@@ -28,13 +28,15 @@ engine.registerSource('level', 1);
 
 function handleFieldUpdate(target) {
     if (!target || target.tagName === 'PROF-CONTAINER' || target.dataset.calc === 'rank') {
-        return;        
-    } 
+        return;
+    }
 
     const { stat, calc } = target.dataset;
     if (stat) {
         const key = calc && calc !== 'attr' ? target.id : stat;
-        const val = target.type === 'number' ? (Number(target.value) || 0) : target.value;
+        const val = target.type === 'number'
+            ? (target.value === '' ? null : Number(target.value))
+            : target.value;
         engine.updateSource(key, val);
     }
 

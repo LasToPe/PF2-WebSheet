@@ -44,7 +44,7 @@ export class CalculationEngine {
   }
 
   get(key) {
-    return this.nodes.get(key)?.value ?? 0;
+    return this.nodes.get(key)?.value;
   }
 
   getValues(keys) {

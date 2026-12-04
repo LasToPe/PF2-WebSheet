@@ -78,7 +78,7 @@ function restoreEngineInputs(sources = {}) {
     } else if (el.type === 'checkbox' || el.type === 'radio') {
       el.checked = Boolean(sources[key]);
     } else {
-      el.value = sources[key];
+      el.value = sources[key] ?? '';
     }
   });
 }

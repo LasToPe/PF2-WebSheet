@@ -58,7 +58,8 @@ function setupBulkNodes(engine) {
         for (let i = 1; i <= count; i++) {
             const key = `inventory-${prefix}-${i}-bulk`;
             const input = document.getElementById(key);
-            engine.registerSource(key, input && input.value !== '' ? Number(input.value) : 0);
+            const rawVal = input && input.value !== '' ? Number(input.value) : null;
+            engine.registerSource(key, Number.isNaN(rawVal) ? null : rawVal);
             dependencies.push(key);
         }
     });
@@ -70,7 +71,10 @@ function setupBulkNodes(engine) {
     // --- C. Register Formula Node ---
     engine.registerFormula("bulk-total", dependencies, (vals) => {
         let sum = 0;
-        dependencies.forEach((dep) => sum += vals[dep]);
+        dependencies.forEach((dep) => {
+            const num = Number(vals[dep]);
+            if (!Number.isNaN(num)) sum += num;
+        });
         return Math.floor(sum);
     });
 
