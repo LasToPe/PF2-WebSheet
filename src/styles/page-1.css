@@ -328,6 +328,7 @@
     #defenses-block {
         display: grid;
         grid-template-columns: 50fr 50fr;
+        grid-template-rows: min-content auto;
     }
 
     #defenses-block>span.block-heading {
@@ -651,6 +652,7 @@
         font-size: 0.7em;
         resize: none;
         margin: 0;
+        box-sizing: border-box;
     }
 
     #temporary-hp-input {
@@ -753,6 +755,7 @@
         display: grid;
         grid-template-columns: repeat(2, 1fr);
         column-gap: 0.1cm;
+        flex: 1;
     }
 
     #skills {
@@ -787,10 +790,15 @@
         font-weight: bold;
         text-align: right;
         align-content: center;
+        white-space: nowrap;
     }
 
     #skills .prof-container {
         align-self: center;
+    }
+
+    #skills .calc-input-container {
+        margin-top: 0.05cm;
     }
 
     .skill-total-input-container {
@@ -812,6 +820,8 @@
 
     .skill-total-input-container>input {
         position: relative;
+        font-size: 0.9em;
+        line-height: 1;
         width: 100%;
         height: 100%;
         border: none;
@@ -861,6 +871,11 @@
         display: flex;
         flex-direction: column;
         gap: 0.1cm;
+    }
+
+    #combat-column textarea {
+        font-size: 0.75em;
+        line-height: 1.15;
     }
 
     #languages-perception-and-speed {
@@ -1002,6 +1017,13 @@
         gap: 0.1cm;
     }
 
+    .weapon-name,
+    .weapon-damage input[type="text"],
+    .weapon-notes input {
+        font-size: 0.75em;
+        line-height: 1.4;
+    }
+
     .weapon-block .weapon-input-descriptor {
         font-size: 0.85em;
         font-weight: bold;
@@ -1101,6 +1123,7 @@
         padding-left: calc(2 * 2px + 0.6em);
         font-size: 0.5em;
         font-weight: bold;
+        line-height: 1.05;
 
         &::before,
         &::after {
@@ -1212,7 +1235,7 @@
 
     .class-dc-total {
         position: relative;
-        padding: 0.5em 0;
+        padding: 0.35em 0;
         margin-top: 0.1cm;
         width: 90%;
         align-self: center;
@@ -1280,6 +1303,10 @@
         flex-direction: column;
         font-size: 0.6em;
         line-height: 1.25;
+    }
+
+    .reminder-list li {
+        white-space: nowrap;
     }
 
     .reminder-list strong {

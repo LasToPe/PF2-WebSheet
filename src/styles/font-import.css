@@ -2,7 +2,6 @@
     font-family: 'Open Sans';
     font-style: normal;
     font-weight: 300 800;
-    font-stretch: 87.5%;
     src: url(../assets/fonts/OpenSans_SemiCondensed.woff2) format('woff2');
 }
 
@@ -13,5 +12,5 @@
 
 @font-face {
     font-family: "Pathfinder-Icons";
-    src: url(../assets/fonts/Pathfinder-Icons.ttf)format('woff2');
+    src: url(../assets/fonts/Pathfinder-Icons.ttf)format('truetype');
 }
