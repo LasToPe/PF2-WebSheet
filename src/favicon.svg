@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="crimson" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#5e0606"/>
+      <stop offset="100%" stop-color="#290202"/>
+    </linearGradient>
+    <linearGradient id="parchment" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f7e4b6"/>
+      <stop offset="50%" stop-color="#e3be74"/>
+      <stop offset="100%" stop-color="#c69646"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer dark rim of document -->
+  <path d="M 11 4 L 41 4 L 54 17 L 54 58 Q 54 60 52 60 L 11 60 Q 9 60 9 58 L 9 6 Q 9 4 11 4 Z"
+        fill="#170101"
+        stroke="#170101"
+        stroke-width="6"
+        stroke-linejoin="round"/>
+
+  <!-- Document body with parchment border (cut corner, no fold) -->
+  <path d="M 11 4 L 41 4 L 54 17 L 54 58 Q 54 60 52 60 L 11 60 Q 9 60 9 58 L 9 6 Q 9 4 11 4 Z"
+        fill="url(#crimson)"
+        stroke="url(#parchment)"
+        stroke-width="2.5"
+        stroke-linejoin="round"/>
+
+  <!-- Stylized Pathfinder "P" (clean spikes, no side blobs) -->
+  <path d="M 23 10
+           L 26 18.5
+           L 33 16
+           C 33.5 19, 44 23, 44 31
+           C 44 38, 34.5 40, 26 39
+           L 26 47
+           L 23 55
+           L 20 47
+           L 20 20
+           L 18 18.5
+           Z
+           M 26.5 23
+           L 26.5 35.5
+           C 32.5 36, 37.5 34, 37.5 30
+           C 37.5 25.5, 32 22.5, 26.5 23
+           Z"
+        fill="url(#parchment)"
+        fill-rule="evenodd"
+        stroke="#170101"
+        stroke-width="2.5"
+        stroke-linejoin="round"
+        paint-order="stroke"/>
+</svg>
