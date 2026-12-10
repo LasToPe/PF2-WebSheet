@@ -29,10 +29,33 @@ export function initSkills(engine) {
     }
 
     // Render all skills through the shared template engine.
-    const fragment = renderTemplate('skill-template', SKILLS_DATA, ['id', 'label', 'attr'], handleFourPartSkill);
+
+    const customizeSkillBlock = (clone, skill) => {
+        handleLoreSkill(clone, skill);
+        handleFourPartSkill(clone, skill);
+    }
+
+    const fragment = renderTemplate('skill-template', SKILLS_DATA, ['id', 'label', 'attr'], customizeSkillBlock);
     container.appendChild(fragment);
 
     SKILLS_DATA.forEach(skill => setupSkillNodes(skill, engine));
+}
+
+function handleLoreSkill(clone, skill) {
+    // Only apply to lore skills
+    if (!skill.id.startsWith('lore-')) return;
+
+    const labelEl = clone.querySelector('.skill-label');
+    if (!labelEl) return;
+
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.id = `${skill.id}-name`;
+    input.name = `${skill.id}-name`;
+    input.className = 'skill-label lore-name-input';
+    input.value = skill.label || 'Lore';
+
+    labelEl.replaceWith(input);
 }
 
 // Per-item customization hook for 4-part skills (Str/Dex).

@@ -793,6 +793,15 @@
         white-space: nowrap;
     }
 
+    .lore-name-input {
+        margin: 0;
+        padding: 0;
+        border: none;
+        border-bottom: 1px solid black;
+        max-width: 12ch;
+        justify-self: right;
+    }
+
     #skills .prof-container {
         align-self: center;
     }
