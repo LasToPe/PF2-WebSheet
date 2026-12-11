@@ -246,6 +246,10 @@
         font-size: 0.65rem;
     }
 
+    .action-type-option .action-icon.reaction{
+        height: 0.8em;
+    }
+
     .action-type-option input[type="radio"] {
         position: absolute;
         opacity: 0;

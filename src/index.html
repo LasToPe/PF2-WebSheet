@@ -23,6 +23,53 @@
 </head>
 
 <body>
+
+    <!-- Shared PF2 Action Icons Hidden-->
+    <svg xmlns="http://www.w3.org/2000/svg" style="position: absolute; width: 0; height: 0; overflow: hidden;"
+        aria-hidden="true">
+        <symbol id="icon-one-action" viewBox="0 0 24 23">
+            <path d="M4.714,7.495l4.029,4.029l-4.029,4.029l-4.029,-4.029l4.029,-4.029Z"></path>
+            <path d="M6.533,5.676l5.848,5.848l-5.848,5.848l5.588,5.588l11.241,-11.241l-11.436,-11.436l-5.393,5.393Z">
+            </path>
+        </symbol>
+
+        <symbol id="icon-two-actions" viewBox="0 0 36 24">
+            <path d="M5.016,7.686l4.029,4.029l-4.029,4.029l-4.029,-4.029l4.029,-4.029Z"></path>
+            <path
+                d="M6.836,5.867l5.848,5.848l-5.848,5.848l5.588,5.588c3.747,-3.747 7.494,-7.494 11.241,-11.241l-11.436,-11.436l-5.393,5.393Z">
+            </path>
+            <path
+                d="M21.294,6.708l5.007,5.007l-4.953,4.953l4.703,4.703c3.53,-3.53 6.166,-6.166 9.696,-9.696l-9.71,-9.71l-4.743,4.743Z">
+            </path>
+        </symbol>
+
+        <symbol id="icon-three-actions" viewBox="0 0 1039 502">
+            <path
+                d="M130.986,121.423l120.488,-120.488l250.521,250.521l-250.632,250.632l-121.437,-121.437l130.144,-130.144l-129.084,-129.084Z">
+            </path>
+            <path d="M92.694,160.081l89.282,89.282l-90.043,90.043l-89.282,-89.282l90.043,-90.043Z"></path>
+            <path
+                d="M776.696,153.723l85.236,-85.236l177.02,177.02l-177.143,177.143l-85.236,-85.236l91.908,-91.908l-91.784,-91.784Z">
+            </path>
+            <path
+                d="M463.428,132.896l106.99,-106.99l220.315,220.315l-220.445,220.445l-106.703,-106.703l113.455,-113.455l-113.612,-113.612Z">
+            </path>
+        </symbol>
+
+        <symbol id="icon-free-action" viewBox="0 0 23 23">
+            <path d="M11.529,0.285l11.433,11.434l-11.242,11.242l-11.433,-11.434l11.242,-11.242Z"></path>
+            <path d="M5.967,8.426l3.098,3.098l-3.098,3.098l-3.098,-3.098l3.098,-3.098Z" fill="#fff"></path>
+            <path d="M8.319,6.063l3.366,-3.366l9.014,9.014l-8.818,8.818l-3.557,-3.557l5.452,-5.452l-5.457,-5.457Z"
+                fill="#fff"></path>
+        </symbol>
+
+        <symbol id="icon-reaction" viewBox="0 0 23 19">
+            <path
+                d="M0.757,5.781c0,0 2.203,-5.625 12,-5.625c6.469,0 10.172,3.914 10.172,8.344c0,6.234 -10.242,6.75 -10.242,6.75c-0.714,0.27 1.359,1.93 2.016,2.953l-10.898,-2.156l9.938,-5.953c-0.378,1.558 -1.914,4.389 -1.125,4.336c0,0 5.25,-1.828 5.25,-5.625c0,-3.234 -4.688,-5.719 -7.828,-5.719c-6.75,0 -9.281,2.695 -9.281,2.695Z">
+            </path>
+        </symbol>
+    </svg>
+
     <div class="character-toolbar" data-no-save>
         <label for="character-select">Character:</label>
         <select id="character-select"></select>
@@ -625,23 +672,33 @@
                                 <span class="reminder-title">Action Icons</span>
                                 <ul class="reminder-list action-icons-list">
                                     <li>
-                                        <span class="action-icon">[one-action]</span>
+                                        <svg class="action-icon one-action">
+                                            <use href="#icon-one-action"></use>
+                                        </svg>
                                         <span>Single Action</span>
                                     </li>
                                     <li>
-                                        <span class="action-icon">[two-actions]</span>
+                                        <svg class="action-icon two-actions">
+                                            <use href="#icon-two-actions"></use>
+                                        </svg>
                                         <span>Two-Action Activity</span>
                                     </li>
                                     <li>
-                                        <span class="action-icon">[three-actions]</span>
+                                        <svg class="action-icon three-actions">
+                                            <use href="#icon-three-actions"></use>
+                                        </svg>
                                         <span>Three-Action Activity</span>
                                     </li>
                                     <li>
-                                        <span class="action-icon">[free-action]</span>
+                                        <svg class="action-icon free-action">
+                                            <use href="#icon-free-action"></use>
+                                        </svg>
                                         <span>Free Action</span>
                                     </li>
                                     <li>
-                                        <span class="action-icon">[reaction]</span>
+                                        <svg class="action-icon reaction">
+                                            <use href="#icon-reaction"></use>
+                                        </svg>
                                         <span>Reaction</span>
                                     </li>
                                 </ul>
@@ -1061,12 +1118,16 @@
                             <label class="action-type-option">
                                 <input type="radio" id="{{id}}-type-free" name="{{id}}-type" value="free" />
                                 <span class="radio-marker"></span>
-                                <span class="action-icon free-action-symbol">[free-action]</span>
+                                <svg class="action-icon free-action">
+                                    <use href="#icon-free-action"></use>
+                                </svg>
                             </label>
                             <label class="action-type-option">
                                 <input type="radio" id="{{id}}-type-reaction" name="{{id}}-type" value="reaction" />
                                 <span class="radio-marker"></span>
-                                <span class="action-icon reaction-symbol">[reaction]</span>
+                                <svg class="action-icon reaction">
+                                    <use href="#icon-reaction"></use>
+                                </svg>
                             </label>
                         </div>
                     </div>

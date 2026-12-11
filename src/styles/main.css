@@ -190,7 +190,32 @@ textarea:focus {
 /* #region Shared Component: Action Icons */
 
 .action-icon {
-    font-family: 'Pathfinder-Icons';
+    display: inline-block;
+    width: auto;
+    height: 0.95em;
+    vertical-align: -0.12em;
+    margin: 0 0.06em;
+    fill: currentColor;
+}
+
+.action-icon.one-action {
+    aspect-ratio: 24 / 23;
+}
+
+.action-icon.two-actions {
+    aspect-ratio: 36 / 23;
+}
+
+.action-icon.three-actions {
+    aspect-ratio: 1039 / 502;
+}
+
+.action-icon.free-action {
+    aspect-ratio: 23 / 23;
+}
+
+.action-icon.reaction {
+    aspect-ratio: 23 / 19;
 }
 
 /* #endregion */
