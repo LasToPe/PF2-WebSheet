@@ -132,6 +132,7 @@
 
     .full-width {
         grid-column: 1 / -1;
+        width: 100%;
     }
 
     #campaign-notes-section {
