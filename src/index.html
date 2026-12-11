@@ -118,7 +118,7 @@
                             <input id="level" name="level" data-stat="level" type="number" min="1" max="20">
                         </span>
                         <span id="xp-container">
-                            <input id="xp" name="xp" data-stat="xp" type="number">
+                            <input id="xp" name="xp" type="number">
                         </span>
                     </div>
                 </div>
@@ -216,8 +216,7 @@
                     <div class="attribute-label-and-partial">
                         <label class="attribute-label">{{label}}</label>
                         <span class="partial-boost-container">
-                            <input type="checkbox" id="{{id}}-partial-boost" name="{{id}}-partial-boost"
-                                data-stat="{{key}}" data-calc="partial-boost">
+                            <input type="checkbox" id="{{id}}-partial-boost" name="{{id}}-partial-boost">
                             <label for="{{id}}-partial-boost">Partial Boost</label>
                         </span>
                     </div>
@@ -348,30 +347,30 @@
                 <label>Temporary HP</label>
 
                 <span id="max-hp-input-container">
-                    <input id="max-hp" name="max-hp" data-stat="hp" data-calc="max" type="number">
+                    <input id="max-hp" name="max-hp" type="number">
                 </span>
 
-                <textarea id="current-hp-input" name="current-hp" data-stat="hp" data-calc="current"></textarea>
+                <textarea id="current-hp-input" name="current-hp"></textarea>
 
-                <input type="number" id="temporary-hp-input" name="temporary-hp" data-stat="hp" data-calc="temp">
+                <input type="number" id="temporary-hp-input" name="temporary-hp">
 
                 <span id="dying-block">
                     <label>Dying</label>
                     <span id="dying-fields">
                         <span class="dying-skull">
-                            <input type="checkbox" id="dying-1" name="dying" value="1" data-stat="dying" data-index="1">
+                            <input type="checkbox" id="dying-1" name="dying">
                             <label for="dying-1"></label>
                         </span>
                         <span class="dying-skull">
-                            <input type="checkbox" id="dying-2" name="dying" value="2" data-stat="dying" data-index="2">
+                            <input type="checkbox" id="dying-2" name="dying">
                             <label for="dying-2"></label>
                         </span>
                         <span class="dying-skull">
-                            <input type="checkbox" id="dying-3" name="dying" value="3" data-stat="dying" data-index="3">
+                            <input type="checkbox" id="dying-3" name="dying">
                             <label for="dying-3"></label>
                         </span>
                         <span class="dying-skull">
-                            <input type="checkbox" id="dying-4" name="dying" value="4" data-stat="dying" data-index="4">
+                            <input type="checkbox" id="dying-4" name="dying">
                             <label for="dying-4"></label>
                         </span>
                     </span>
@@ -379,7 +378,7 @@
 
                 <span id="wounded-block">
                     <label>Wounded</label>
-                    <input id="wounded" name="wounded" data-stat="wounded" type="number" min="0">
+                    <input id="wounded" name="wounded" type="number" min="0">
                 </span>
 
                 <span class="basic-input-container secondary">
@@ -498,7 +497,7 @@
                     </span>
 
                     <span id="speed-input-container" class="speed">
-                        <input id="speed" name="speed" data-stat="speed" type="number">
+                        <input id="speed" name="speed" type="number">
                         <span id="speed-label" class="speed">feet</span>
                     </span>
 
@@ -851,29 +850,25 @@
                         <div class="coin-block">
                             <label>CP</label>
                             <span class="coin-input-circle copper">
-                                <input id="coin-cp" name="coin-cp" data-stat="wealth" data-currency="cp" type="number"
-                                    min="0" />
+                                <input id="coin-cp" name="coin-cp" type="number" min="0" />
                             </span>
                         </div>
                         <div class="coin-block">
                             <label>SP</label>
                             <span class="coin-input-circle silver">
-                                <input id="coin-sp" name="coin-sp" data-stat="wealth" data-currency="sp" type="number"
-                                    min="0" />
+                                <input id="coin-sp" name="coin-sp" type="number" min="0" />
                             </span>
                         </div>
                         <div class="coin-block">
                             <label>GP</label>
                             <span class="coin-input-circle gold">
-                                <input id="coin-gp" name="coin-gp" data-stat="wealth" data-currency="gp" type="number"
-                                    min="0" />
+                                <input id="coin-gp" name="coin-gp" type="number" min="0" />
                             </span>
                         </div>
                         <div class="coin-block">
                             <label>PP</label>
                             <span class="coin-input-circle platinum">
-                                <input id="coin-pp" name="coin-pp" data-stat="wealth" data-currency="pp" type="number"
-                                    min="0" />
+                                <input id="coin-pp" name="coin-pp" type="number" min="0" />
                             </span>
                         </div>
                     </div>
