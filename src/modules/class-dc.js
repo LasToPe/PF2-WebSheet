@@ -15,9 +15,7 @@ export function initClassDC(engine) {
     const initialKeyAttr = keyAttrSelect ? keyAttrSelect.value : '';
     engine.registerSource('class-dc-key-attr', initialKeyAttr);
 
-    const profInput = document.getElementById('class-dc-prof');
-    const initialProf = profInput && profInput.value !== "" ? Number(profInput.value) : 0;
-    engine.registerSource('class-dc-prof', initialProf);
+    engine.registerSource('class-dc-rank', 0); // 0 = U, 2 = T, 4 = E, 6 = M, 8 = L
 
     const itemInput = document.getElementById('class-dc-item');
     const initialItem = itemInput && itemInput.value !== "" ? Number(itemInput.value) : 0;
@@ -30,6 +28,16 @@ export function initClassDC(engine) {
         (vals) => {
             const attr = vals['class-dc-key-attr'];
             return attr ? (vals[attr] || 0) : 0;
+        }
+    );
+
+    engine.registerFormula(
+        'class-dc-prof',
+        ['level', 'class-dc-rank'],
+        (vals) => {
+            const rank = vals['class-dc-rank'] || 0;
+            const level = vals['level'] || 0;
+            return rank === 0 ? 0 : rank + level;
         }
     );
 
@@ -47,6 +55,11 @@ export function initClassDC(engine) {
     const keyInput = document.getElementById('class-dc-key');
     if (keyInput) {
         engine.subscribe('class-dc-key', (val) => { keyInput.value = val; });
+    }
+
+    const profInput = document.getElementById('class-dc-prof');
+    if (profInput) {
+        engine.subscribe('class-dc-prof', (val) => { profInput.value = val; });
     }
 
     const totalInput = document.getElementById('class-dc-total');

@@ -1242,12 +1242,20 @@
         flex-direction: column;
     }
 
-    .class-dc-total {
-        position: relative;
-        padding: 0.35em 0;
+    .class-dc-total-and-prof {
+        display: flex;
+        align-items: center;
+        gap: 0.1cm;
         margin-top: 0.1cm;
         width: 90%;
         align-self: center;
+    }
+
+    .class-dc-total {
+        position: relative;
+        flex: 1;
+        min-width: 0;
+        padding: 0.35em 0;
 
         &::before {
             content: "";
