@@ -10,10 +10,10 @@ Designed to replicate the dense, structured look of traditional physical sheets 
 
 - **Dynamic Stat Management**: Track Level, XP, Hero Points, Dying/Wounded conditions, and core combat numbers with automated modifier calculation.
 - **Automated Inventory & Bulk**: Real-time bulk capacity tracking (Encumbered/Maximum thresholds) and automated coin/wealth conversions.
-- **Complex Two-Page Layout**: Faithfully mirrors physical sheet ergonomics using advanced CSS Grid and Flexbox layouts.
+- **Complex Page Layout**: Faithfully mirrors physical sheet ergonomics using advanced CSS Grid and Flexbox layouts.
 - **Data Persistence**: Automatically persists changes to your browser's `localStorage` and supports JSON import and export.
 - **Modular Architecture**: Built with native ES Modules for clean separation of concerns without requiring a build step or bundler.
-- **Custom Theming & Iconography**: Uses CSS custom properties alongside Pathfinder-specific glyph fonts via `@font-face`.
+- **Custom Theming & Iconography**: Uses CSS custom properties alongside Pathfinder-specific action glyph SVGs.
 
 ---
 
@@ -24,7 +24,7 @@ Designed to replicate the dense, structured look of traditional physical sheets 
 - **Module Architecture**: Native ES Modules (`type="module"`).
 - **Typography & Glyphs**:
   - Web fonts: Taroca, Open Sans
-  - Custom Pathfinder action/die glyph sets loaded via `@font-face`
+  - Custom Pathfinder action glyph sets via SVGs
 
 ---
 
