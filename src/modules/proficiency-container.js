@@ -41,8 +41,8 @@ class ProficiencyContainer extends HTMLElement {
             const bytes = new Uint8Array(Math.ceil(8 / 2));
             crypto.getRandomValues(bytes);
             this._generatedId = Array.from(bytes, byte => byte.toString(16).padStart(2, '0'))
-                                .join('')
-                                .slice(0, length);
+                .join('')
+                .slice(0, length);
         }
         return this._generatedId;
     }
@@ -65,7 +65,7 @@ class ProficiencyContainer extends HTMLElement {
 
         this._lastCheckedRadio = matchedRadio;
         this.dataset.prof = normalized;
-        this.dataset.prof = levelId;
+        this.dataset.rank = matchedRadio ? matchedRadio.dataset.bonus : 0;
     }
 
     get rank() {
@@ -90,12 +90,46 @@ class ProficiencyContainer extends HTMLElement {
         this.dataset.rank = this.rank;
     }
 
+    attributeChangedCallback(name, oldValue, newValue) {
+        if (!this.isConnected || oldValue === newValue) return;
+
+        if (name === 'label') {
+            this._updateLabel();
+        } else if (name === 'id') {
+            const currentValue = this.value;
+            this.dataset.stat = this.componentId;
+            this._renderTemplate();
+            this._attachEventListeners();
+            this.value = currentValue;
+        }
+    }
+
+    _updateLabel() {
+        const container = this.shadowRoot.querySelector('.prof-container');
+        if (!container) return;
+
+        const labelText = (this.getAttribute('label') || '').trim();
+        let labelEl = container.querySelector('.prof-label');
+
+        if (labelText) {
+            if (!labelEl) {
+                labelEl = document.createElement('span');
+                labelEl.className = 'prof-label';
+                labelEl.setAttribute('part', 'label');
+                container.prepend(labelEl);
+            }
+            labelEl.textContent = labelText;
+        } else if (labelEl) {
+            labelEl.remove();
+        }
+    }
+
     _attachEventListeners() {
         const radios = this.shadowRoot.querySelectorAll('input[type="radio"]');
 
         radios.forEach(radio => {
             // Allows unchecking an active radio to return to "Untrained"
-            radio.addEventListener('click', (e) => {
+            radio.addEventListener('click', () => {
                 if (this._lastCheckedRadio === radio) {
                     radio.checked = false;
                     this._lastCheckedRadio = null;
@@ -106,7 +140,7 @@ class ProficiencyContainer extends HTMLElement {
                     this.dataset.prof = radio.value;
                     this.dataset.rank = radio.dataset.bonus;
                 }
-                
+
                 this.dispatchEvent(new CustomEvent('prof-change', {
                     bubbles: true,
                     composed: true,
@@ -126,8 +160,8 @@ class ProficiencyContainer extends HTMLElement {
         this.shadowRoot.innerHTML = `
             <link rel="stylesheet" href="./styles/proficiency-container.css" />
             <span class="prof-container">
-                ${this.profLevels.map((level, index) => {
-            return `
+                <span class="prof-checks">
+                    ${this.profLevels.map((level, index) => `
                         <span class="prof-check-container" style="z-index: ${4 - index}">
                             <input type="radio" 
                                    name="${idAttribute}-proficiency"
@@ -139,10 +173,12 @@ class ProficiencyContainer extends HTMLElement {
                                    data-bonus="${level.bonus}">
                             <label for="prof-${idAttribute}-${level.id}">${level.label}</label>
                         </span>
-                    `;
-        }).join('')}
+                    `).join('')}
+                </span>
             </span>
         `;
+
+        this._updateLabel();
     }
 }
 

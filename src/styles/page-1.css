@@ -505,6 +505,7 @@
         display: flex;
         position: relative;
         justify-content: space-between;
+        align-items: flex-end;
         gap: 0.1cm;
     }
 
@@ -1201,6 +1202,7 @@
 
     .proficiency-columns {
         display: flex;
+        align-items: flex-end;
         gap: 6px;
         grid-area: prof-cols;
     }

@@ -293,11 +293,10 @@
                         <span>Armor Proficiencies</span>
 
                         <div id="armor-proficiencies">
-                            <!-- <span class="ac-prof-label">{{label}}</span> -->
                             <prof-container id="unarmored" label="Unarmored"></prof-container>
-                            <prof-container id="light-armor" label="Light Armor"></prof-container>
-                            <prof-container id="medium-armor" label="Medium Armor"></prof-container>
-                            <prof-container id="heavy-armor" label="Heavy Armor"></prof-container>
+                            <prof-container id="light-armor" label="Light"></prof-container>
+                            <prof-container id="medium-armor" label="Medium"></prof-container>
+                            <prof-container id="heavy-armor" label="Heavy"></prof-container>
                         </div>
                     </div>
                 </div>
@@ -410,7 +409,7 @@
                                 <input id="{{id}}-total" name="{{id}}-total" data-stat="{{id}}" data-calc="total"
                                     type="number" readonly>
                             </span>
-                            <prof-container id="{{id}}" label="{{label}}"></prof-container>
+                            <prof-container id="{{id}}"></prof-container>
                             <div class="skill-calc-container">
                                 <div class="calc-input-container skill-3-part">
                                     <input id="{{id}}-attr" data-stat="{{id}}" data-calc="attr" data-attr="{{attr}}"
