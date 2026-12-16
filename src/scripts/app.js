@@ -16,6 +16,7 @@ import { initWeapons } from '../modules/weapons.js';
 import { initClassDC } from '../modules/class-dc.js';
 import { initInventory } from '../modules/inventory.js';
 import { initSpells } from '../modules/spells.js';
+import { initNotesPage } from '../modules/notes.js';
 
 // Export a single shared instance
 export const engine = new CalculationEngine();
@@ -59,6 +60,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initClassDC(engine);
     initInventory(engine);
     initSpells(engine);
+    initNotesPage(engine);
 
     initStorage(engine);
 

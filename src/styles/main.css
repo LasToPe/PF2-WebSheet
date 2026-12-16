@@ -44,6 +44,10 @@ page {
     box-shadow: 0 0 0.5cm rgba(0, 0, 0, 0.5);
 }
 
+page[hidden] {
+    display: none;
+}
+
 @media print {
     body,
     page {

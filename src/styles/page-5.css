@@ -1,0 +1,70 @@
+@scope (#page-5-notes) {
+    :scope {
+        position: relative;
+        gap: 0.15cm;
+    }
+
+    .notes-layout-toggle {
+        position: absolute;
+        top: 0.35cm;
+        right: 0.35cm;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 0.65rem;
+        color: var(--color-header-green);
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .notes-layout-toggle input[type="checkbox"] {
+        margin: 0;
+        accent-color: var(--color-header-green);
+        cursor: pointer;
+    }
+
+    .block-heading {
+        margin-bottom: 0;
+    }
+
+    .notes-page-content {
+        flex: 1 1 0;
+        min-height: 0;
+        display: flex;
+        border: 1.5px solid var(--color-base-brown);
+        box-sizing: border-box;
+    }
+
+    .notes-page-textarea {
+        flex: 1 1 0;
+        min-width: 0;
+        height: 100%;
+        border: none;
+        background: transparent;
+        padding: 0.2cm;
+        font-family: 'Open Sans', sans-serif;
+        font-size: 0.75rem;
+        line-height: 1.4;
+        resize: none;
+        box-sizing: border-box;
+    }
+
+    .notes-page-textarea[hidden] {
+        display: none;
+    }
+
+    #full-page-notes-col2:not([hidden]) {
+        border-left: 1px solid rgba(111, 71, 62, 0.3);
+    }
+
+    .notes-page-textarea:focus-visible {
+        outline: none;
+        background-color: rgba(0, 42, 23, 0.04);
+    }
+
+    @media print {
+        .notes-layout-toggle {
+            display: none;
+        }
+    }
+}

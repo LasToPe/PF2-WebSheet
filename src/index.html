@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="./styles/page-2.css" />
     <link rel="stylesheet" href="./styles/page-3.css" />
     <link rel="stylesheet" href="./styles/page-4.css" />
+    <link rel="stylesheet" href="./styles/page-5.css" />
 
     <script type="module" src="./modules/proficiency-container.js"></script>
 
@@ -83,6 +84,8 @@
             Import JSON
             <input type="file" id="import-character-input" accept=".json,application/json" hidden>
         </label>
+
+        <button type="button" id="toggle-notes-page-btn">Add Notes Page</button>
     </div>
 
     <page id="page-1-statistics">
@@ -1559,6 +1562,25 @@
                 <input type="text" id="{{id}}-cost" name="{{id}}-cost" class="spell-cell-cost">
             </div>
         </template>
+    </page>
+
+    <page id="page-5-notes" hidden>
+        <input type="checkbox" id="notes-page-enabled" name="notes-page-enabled" hidden>
+
+        <label class="notes-layout-toggle">
+            <span>2 Columns</span>
+            <input type="checkbox" id="notes-page-two-columns" name="notes-page-two-columns">
+        </label>
+
+        <span class="block-heading">
+            <span class="header-text">Notes</span>
+            <span class="header-line"></span>
+        </span>
+
+        <div class="notes-page-content">
+            <textarea id="full-page-notes" name="full-page-notes" class="notes-page-textarea"></textarea>
+            <textarea id="full-page-notes-col2" name="full-page-notes-col2" class="notes-page-textarea" hidden></textarea>
+        </div>
     </page>
 </body>
 
