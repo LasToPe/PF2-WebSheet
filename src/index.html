@@ -88,6 +88,19 @@
         <button type="button" id="toggle-notes-page-btn">Add Notes Page</button>
     </div>
 
+    <nav id="page-switcher" data-no-save aria-label="Page navigation">
+        <button type="button" class="page-switch-btn" data-target="page-1-statistics" title="Page 1: Statistics"
+            aria-label="Page 1: Statistics">1</button>
+        <button type="button" class="page-switch-btn" data-target="page-2-abilities-inventory"
+            title="Page 2: Abilities &amp; Inventory" aria-label="Page 2: Abilities &amp; Inventory">2</button>
+        <button type="button" class="page-switch-btn" data-target="page-3-notes-and-actions"
+            title="Page 3: Notes &amp; Actions" aria-label="Page 3: Notes &amp; Actions">3</button>
+        <button type="button" class="page-switch-btn" data-target="page-4-spells" title="Page 4: Spells"
+            aria-label="Page 4: Spells">4</button>
+        <button type="button" class="page-switch-btn" data-target="page-5-notes" title="Page 5: Notes"
+            aria-label="Page 5: Notes" hidden>5</button>
+    </nav>
+
     <page id="page-1-statistics">
         <!--General information section-->
         <div id="general-information">
@@ -630,7 +643,7 @@
                             <span class="plus-minus-spacer">+</span>
                             <input id="class-dc-key" data-stat="class-dc" data-calc="key" type="number" readonly />
                             <span class="plus-minus-spacer">+</span>
-                            <input id="class-dc-prof" data-stat="class-dc" data-calc="prof" type="number" readonly/>
+                            <input id="class-dc-prof" data-stat="class-dc" data-calc="prof" type="number" readonly />
                             <span class="plus-minus-spacer">+</span>
                             <input id="class-dc-item" name="class-dc-item" data-stat="class-dc" data-calc="item"
                                 type="number" />
@@ -1579,7 +1592,8 @@
 
         <div class="notes-page-content">
             <textarea id="full-page-notes" name="full-page-notes" class="notes-page-textarea"></textarea>
-            <textarea id="full-page-notes-col2" name="full-page-notes-col2" class="notes-page-textarea" hidden></textarea>
+            <textarea id="full-page-notes-col2" name="full-page-notes-col2" class="notes-page-textarea"
+                hidden></textarea>
         </div>
     </page>
 </body>

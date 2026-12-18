@@ -245,3 +245,68 @@ textarea:focus {
     border-bottom-style: solid;
     outline: none;
 }
+
+/* #region Shared Component: Page Switcher */
+
+#page-switcher {
+    position: fixed;
+    left: 0.4rem;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.45rem;
+    z-index: 100;
+}
+
+.page-switch-btn {
+    width: clamp(22px, 2.7vh, 30px);
+    height: clamp(29px, 3.6vh, 40px);
+    padding: 0;
+    border: 1.5px solid #666;
+    background: rgba(255, 255, 255, 0.7);
+    color: #555;
+    font-family: inherit;
+    font-size: clamp(12px, 1.9vh, 17px);
+    font-weight: 700;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0.5;
+    transition: opacity 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.page-switch-btn[hidden] {
+    display: none;
+}
+
+#page-switcher:hover .page-switch-btn {
+    opacity: 0.85;
+}
+
+.page-switch-btn:hover,
+.page-switch-btn:focus-visible {
+    opacity: 1;
+    border-color: #333;
+    background: rgba(255, 255, 255, 0.95);
+    outline: none;
+}
+
+.page-switch-btn.is-current {
+    opacity: 1;
+    border-color: #222;
+    background: #fff;
+    color: #222;
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.25);
+}
+
+@media print {
+    #page-switcher {
+        display: none;
+    }
+}
+
+/* #endregion */

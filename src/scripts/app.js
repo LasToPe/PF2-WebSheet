@@ -17,6 +17,7 @@ import { initClassDC } from '../modules/class-dc.js';
 import { initInventory } from '../modules/inventory.js';
 import { initSpells } from '../modules/spells.js';
 import { initNotesPage } from '../modules/notes.js';
+import { initPageSwitcher } from '../modules/page-switcher.js';
 
 // Export a single shared instance
 export const engine = new CalculationEngine();
@@ -61,10 +62,11 @@ document.addEventListener('DOMContentLoaded', () => {
     initInventory(engine);
     initSpells(engine);
     initNotesPage(engine);
-
+    
     initStorage(engine);
-
+    
     initMenuUI(engine);
+    initPageSwitcher();
 
     // Attach global delegation listener for user edits
     document.addEventListener('input', (e) => handleFieldUpdate(e.target));
