@@ -180,12 +180,12 @@ export class CalculationEngine {
     if (!sourceMap || typeof sourceMap !== 'object') return;
 
     for (const [key, value] of Object.entries(sourceMap)) {
-      const node = this._getOrCreateNode(key);
-      // Only restore source nodes; formulas will be recomputed
-      if (node.computeFn === null) {
-        node.value = value;
-        this.notify(key, value);
-      }
+      const node = this.nodes.get(key);
+      // Only restore already-registered source nodes; never mutate the node schema
+      if (!node || node.computeFn !== null) continue;
+
+      node.value = value;
+      this.notify(key, value);
     }
 
     this.recalculateAll();

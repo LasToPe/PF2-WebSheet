@@ -20,6 +20,26 @@ function generateId() {
   return `char_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
 }
 
+function isPlainObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function sanitizeScalar(value, defaultValue) {
+  if (value === undefined || value === null) return defaultValue;
+  if (typeof value === 'object' || typeof value === 'function') return defaultValue;
+
+  if (typeof defaultValue === 'boolean') {
+    if (typeof value === 'string') {
+      const normalized = value.trim().toLowerCase();
+      if (normalized === 'false' || normalized === '0' || normalized === '') return false;
+      if (normalized === 'true' || normalized === '1') return true;
+    }
+    return Boolean(value);
+  }
+
+  return value;
+}
+
 function getEngineKey(el) {
   const { stat, calc } = el.dataset;
 
@@ -51,15 +71,15 @@ function serializePlainFields(engine) {
 }
 
 function restorePlainFields(fields = {}, engine) {
-  if (!fields || typeof fields !== 'object') return;
+  if (!isPlainObject(fields)) return;
 
   document.querySelectorAll('input[id], textarea[id], select[id]').forEach(el => {
     if (!isPlainField(el, engine)) return;
 
-    const savedValue = el.id in fields ? fields[el.id] : '';
+    const savedValue = Object.hasOwn(fields, el.id) ? fields[el.id] : '';
 
     if (el.type === 'checkbox' || el.type === 'radio') {
-      el.checked = Boolean(savedValue);
+      el.checked = sanitizeScalar(savedValue, false);
     } else {
       el.value = savedValue ?? '';
     }
@@ -67,20 +87,209 @@ function restorePlainFields(fields = {}, engine) {
 }
 
 function restoreEngineInputs(sources = {}) {
+  if (!isPlainObject(sources)) return;
+
   document.querySelectorAll('[data-stat]').forEach(el => {
     if (el.closest('[data-no-save]')) return;
 
     const key = getEngineKey(el);
-    if (!(key in sources)) return;
+    if (!Object.hasOwn(sources, key)) return;
 
     if (el.tagName === 'PROF-CONTAINER') {
       el.rank = sources[key];
     } else if (el.type === 'checkbox' || el.type === 'radio') {
-      el.checked = Boolean(sources[key]);
+      el.checked = sanitizeScalar(sources[key], false);
     } else {
       el.value = sources[key] ?? '';
     }
   });
+}
+
+function normalizeSheetPayload(rawData, { id = null, preserveTimestamps = true } = {}) {
+  const safeData = isPlainObject(rawData) ? rawData : {};
+  const rawSources = isPlainObject(safeData.sources) ? safeData.sources : {};
+  const rawFields = isPlainObject(safeData.fields) ? safeData.fields : {};
+
+  const defaultSources = defaultSnapshot?.sources ?? {};
+  const defaultFields = defaultSnapshot?.fields ?? {};
+
+  const report = {
+    migratedToSources: [],
+    migratedToFields: [],
+    addedSourceDefaults: [],
+    addedFieldDefaults: [],
+    droppedSources: [],
+    droppedFields: [],
+    sanitizedValues: [],
+    removedModules: 'modules' in safeData,
+  };
+
+  const cleanSources = {};
+  for (const [key, defaultValue] of Object.entries(defaultSources)) {
+    let candidate;
+    if (Object.hasOwn(rawSources, key) && rawSources[key] !== undefined) {
+      candidate = rawSources[key];
+    } else if (Object.hasOwn(rawFields, key) && rawFields[key] !== undefined) {
+      // Migrate key that moved from fields -> sources
+      candidate = rawFields[key];
+      report.migratedToSources.push(key);
+    } else {
+      candidate = defaultValue;
+      report.addedSourceDefaults.push(key);
+    }
+
+    const sanitized = sanitizeScalar(candidate, defaultValue);
+    if (sanitized !== candidate && candidate !== defaultValue) {
+      report.sanitizedValues.push({ bucket: 'sources', key, from: candidate, to: sanitized });
+    }
+    cleanSources[key] = sanitized;
+  }
+
+  const cleanFields = {};
+  for (const [key, defaultValue] of Object.entries(defaultFields)) {
+    let candidate;
+    if (Object.hasOwn(rawFields, key) && rawFields[key] !== undefined) {
+      candidate = rawFields[key];
+    } else if (Object.hasOwn(rawSources, key) && rawSources[key] !== undefined) {
+      // Migrate key that moved from sources -> fields
+      candidate = rawSources[key];
+      report.migratedToFields.push(key);
+    } else {
+      candidate = defaultValue;
+      report.addedFieldDefaults.push(key);
+    }
+
+    const sanitized = sanitizeScalar(candidate, defaultValue);
+    if (sanitized !== candidate && candidate !== defaultValue) {
+      report.sanitizedValues.push({ bucket: 'fields', key, from: candidate, to: sanitized });
+    }
+    cleanFields[key] = sanitized;
+  }
+
+  for (const key of Object.keys(rawSources)) {
+    if (!Object.hasOwn(defaultSources, key) && !Object.hasOwn(defaultFields, key)) {
+      report.droppedSources.push(key);
+    } else if (Object.hasOwn(defaultFields, key) && Object.hasOwn(rawFields, key) && rawFields[key] !== undefined) {
+      report.droppedSources.push(`${key} (duplicate; kept fields value)`);
+    }
+  }
+
+  for (const key of Object.keys(rawFields)) {
+    if (!Object.hasOwn(defaultFields, key) && !Object.hasOwn(defaultSources, key)) {
+      report.droppedFields.push(key);
+    } else if (Object.hasOwn(defaultSources, key) && Object.hasOwn(rawSources, key) && rawSources[key] !== undefined) {
+      report.droppedFields.push(`${key} (duplicate; kept sources value)`);
+    }
+  }
+
+  const now = new Date().toISOString();
+  const createdAt = (preserveTimestamps && typeof safeData.createdAt === 'string' && safeData.createdAt)
+    ? safeData.createdAt
+    : now;
+  const updatedAt = (preserveTimestamps && typeof safeData.updatedAt === 'string' && safeData.updatedAt)
+    ? safeData.updatedAt
+    : now;
+
+  const payload = {
+    version: SCHEMA_VERSION,
+    id: id ?? safeData.id ?? null,
+    createdAt,
+    updatedAt,
+    sources: cleanSources,
+    fields: cleanFields,
+  };
+
+  return { payload, report };
+}
+
+function hasReportChanges(report) {
+  return (
+    report.migratedToSources.length > 0 ||
+    report.migratedToFields.length > 0 ||
+    report.addedSourceDefaults.length > 0 ||
+    report.addedFieldDefaults.length > 0 ||
+    report.droppedSources.length > 0 ||
+    report.droppedFields.length > 0 ||
+    report.sanitizedValues.length > 0 ||
+    report.removedModules
+  );
+}
+
+function logMigrationReport(sourceLabel, name, id, report) {
+  console.groupCollapsed(`[Storage Update] Migrated/cleaned "${name}" (${id}) via ${sourceLabel}`);
+
+  if (report.migratedToSources.length > 0) {
+    console.log('Moved fields -> sources:', report.migratedToSources);
+  }
+  if (report.migratedToFields.length > 0) {
+    console.log('Moved sources -> fields:', report.migratedToFields);
+  }
+  if (report.droppedSources.length > 0) {
+    console.warn('Dropped invalid/obsolete keys from sources:', report.droppedSources);
+  }
+  if (report.droppedFields.length > 0) {
+    console.warn('Dropped invalid/obsolete keys from fields:', report.droppedFields);
+  }
+  if (report.addedSourceDefaults.length > 0) {
+    console.log('Backfilled missing source defaults:', report.addedSourceDefaults);
+  }
+  if (report.addedFieldDefaults.length > 0) {
+    console.log('Backfilled missing field defaults:', report.addedFieldDefaults);
+  }
+  if (report.sanitizedValues.length > 0) {
+    console.log('Sanitized malformed values:', report.sanitizedValues);
+  }
+  if (report.removedModules) {
+    console.log('Removed legacy "modules" property');
+  }
+  if (!hasReportChanges(report)) {
+    console.log('Normalized top-level envelope metadata (version/id/timestamps).');
+  }
+
+  console.groupEnd();
+}
+
+function needsStorageRewrite(rawData, normalized) {
+  if (!isPlainObject(rawData)) return true;
+  if (rawData.version !== normalized.version) return true;
+  if (rawData.id !== normalized.id) return true;
+  if ('modules' in rawData) return true;
+  if (!isPlainObject(rawData.sources) || !isPlainObject(rawData.fields)) return true;
+
+  const rawSourceKeys = Object.keys(rawData.sources);
+  const normSourceKeys = Object.keys(normalized.sources);
+  if (rawSourceKeys.length !== normSourceKeys.length) return true;
+  for (const key of normSourceKeys) {
+    if (!Object.hasOwn(rawData.sources, key) || rawData.sources[key] !== normalized.sources[key]) {
+      return true;
+    }
+  }
+
+  const rawFieldKeys = Object.keys(rawData.fields);
+  const normFieldKeys = Object.keys(normalized.fields);
+  if (rawFieldKeys.length !== normFieldKeys.length) return true;
+  for (const key of normFieldKeys) {
+    if (!Object.hasOwn(rawData.fields, key) || rawData.fields[key] !== normalized.fields[key]) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+function validateImportedSheet(imported) {
+  if (!isPlainObject(imported)) {
+    throw new Error('Invalid character sheet file: expected a JSON object.');
+  }
+  if (imported.sources !== undefined && !isPlainObject(imported.sources)) {
+    throw new Error('Invalid character sheet file: "sources" must be an object.');
+  }
+  if (imported.fields !== undefined && !isPlainObject(imported.fields)) {
+    throw new Error('Invalid character sheet file: "fields" must be an object.');
+  }
+  if (!isPlainObject(imported.sources) && !isPlainObject(imported.fields)) {
+    throw new Error('Invalid character sheet file: missing "sources" and "fields" data.');
+  }
 }
 
 function extractMetadata(payload, existingMeta = {}) {
@@ -88,7 +297,6 @@ function extractMetadata(payload, existingMeta = {}) {
   const sources = payload.sources || {};
 
   const rawName = fields['character-name'] ?? '';
-
   const name = String(rawName).trim() || 'Unnamed Character';
   const level = Number(sources.level) || 1;
 
@@ -138,6 +346,24 @@ function writeCharacterData(id, payload) {
   localStorage.setItem(charKey(id), JSON.stringify(payload));
 }
 
+function loadAndCleanCharacter(id, sourceLabel = 'load') {
+  const raw = readCharacterData(id);
+  if (!raw) return null;
+
+  const { payload, report } = normalizeSheetPayload(raw, {
+    id,
+    preserveTimestamps: true,
+  });
+
+  if (needsStorageRewrite(raw, payload)) {
+    const meta = extractMetadata(payload);
+    logMigrationReport(sourceLabel, meta.name, id, report);
+    writeCharacterData(id, payload);
+  }
+
+  return payload;
+}
+
 function updateTitle(characters, activeId) {
   const active = characters.find(c => c.id === activeId);
   if (!active) {
@@ -159,14 +385,7 @@ function notifyCharacterUpdated(index) {
   }));
 }
 
-export function buildSavePayload(engine, dynamicModules = {}, id = activeCharacterId, createdAt = null) {
-  const modulesData = {};
-  for (const [name, mod] of Object.entries(dynamicModules)) {
-    if (typeof mod.serialize === 'function') {
-      modulesData[name] = mod.serialize();
-    }
-  }
-
+export function buildSavePayload(engine, id = activeCharacterId, createdAt = null) {
   const now = new Date().toISOString();
 
   return {
@@ -176,42 +395,26 @@ export function buildSavePayload(engine, dynamicModules = {}, id = activeCharact
     updatedAt: now,
     sources: engine.exportSources(),
     fields: serializePlainFields(engine),
-    modules: modulesData,
   };
 }
 
-export function applyLoadedSheet(data, engine, dynamicModules = {}) {
+export function applyLoadedSheet(data, engine) {
   if (!data) return;
 
-  // 1. Recreate/reset dynamic rows first if modules support serialize/hydrate/reset
-  for (const [name, mod] of Object.entries(dynamicModules)) {
-    if (typeof mod.hydrate === 'function') {
-      mod.hydrate(data.modules?.[name] ?? []);
-    } else if (typeof mod.reset === 'function') {
-      mod.reset();
-    }
-  }
+  const { payload } = normalizeSheetPayload(data, {
+    id: data.id ?? null,
+    preserveTimestamps: true,
+  });
 
-  // Merge against defaultSnapshot so missing keys cleanly revert to defaults
-  const mergedFields = {
-    ...(defaultSnapshot?.fields ?? {}),
-    ...(data.fields ?? {}),
-  };
+  // 1. Restore DOM inputs
+  restorePlainFields(payload.fields, engine);
+  restoreEngineInputs(payload.sources);
 
-  const mergedSources = {
-    ...(defaultSnapshot?.sources ?? {}),
-    ...(data.sources ?? {}),
-  };
-
-  // 2. Restore DOM inputs
-  restorePlainFields(mergedFields, engine);
-  restoreEngineInputs(mergedSources);
-
-  // 3. Push values into calculation engine and recalculate everything
-  engine.loadSources(mergedSources);
+  // 2. Push strictly validated values into calculation engine and recalculate everything
+  engine.loadSources(payload.sources);
 }
 
-export function saveSheetNow(engine, dynamicModules = {}) {
+export function saveSheetNow(engine) {
   clearTimeout(saveTimer);
   saveTimer = null;
 
@@ -224,7 +427,6 @@ export function saveSheetNow(engine, dynamicModules = {}) {
 
     const payload = buildSavePayload(
       engine,
-      dynamicModules,
       activeCharacterId,
       existingMeta.createdAt
     );
@@ -245,38 +447,75 @@ export function saveSheetNow(engine, dynamicModules = {}) {
   }
 }
 
-export function scheduleSave(engine, dynamicModules = {}, delayMs = 300) {
+export function scheduleSave(engine, delayMs = 300) {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
-    saveSheetNow(engine, dynamicModules);
+    saveSheetNow(engine);
   }, delayMs);
 }
 
 /**
  * Call once on DOMContentLoaded after all modules have registered their nodes.
  */
-export function initStorage(engine, dynamicModules = {}) {
+export function initStorage(engine) {
   // Capture pristine initial state before loading any character
-  defaultSnapshot = buildSavePayload(engine, dynamicModules, null);
+  defaultSnapshot = buildSavePayload(engine, null);
 
   const index = readIndex();
 
   if (index.characters.length === 0) {
-    createCharacter(engine, dynamicModules);
+    console.log('[Storage Update] No existing characters found; creating initial character.');
+    createCharacter(engine);
     return getCharacterState();
   }
+
+  // Migrate and clean every stored character on startup
+  let indexChanged = false;
+  let migratedCount = 0;
+
+  index.characters = index.characters.map(meta => {
+    const raw = readCharacterData(meta.id);
+    if (!raw) return meta;
+
+    const { payload: cleaned, report } = normalizeSheetPayload(raw, {
+      id: meta.id,
+      preserveTimestamps: true,
+    });
+
+    const nextMeta = extractMetadata(cleaned, meta);
+
+    if (needsStorageRewrite(raw, cleaned)) {
+      migratedCount++;
+      logMigrationReport('initStorage', nextMeta.name, meta.id, report);
+      writeCharacterData(meta.id, cleaned);
+    }
+
+    if (
+      nextMeta.name !== meta.name ||
+      nextMeta.level !== meta.level ||
+      nextMeta.createdAt !== meta.createdAt ||
+      nextMeta.updatedAt !== meta.updatedAt
+    ) {
+      indexChanged = true;
+    }
+    return nextMeta;
+  });
+
+  console.log(
+    `[Storage Update] Checked ${index.characters.length} stored character(s): ${migratedCount} migrated/cleaned, ${index.characters.length - migratedCount} already clean.`
+  );
 
   const targetId =
     index.characters.some(c => c.id === index.activeId)
       ? index.activeId
       : index.characters[0].id;
 
-  const data = readCharacterData(targetId);
+  const data = loadAndCleanCharacter(targetId, 'initStorage');
   if (data) {
     activeCharacterId = targetId;
-    applyLoadedSheet(data, engine, dynamicModules);
+    applyLoadedSheet(data, engine);
 
-    if (index.activeId !== targetId) {
+    if (indexChanged || index.activeId !== targetId) {
       index.activeId = targetId;
       writeIndex(index);
     } else {
@@ -284,16 +523,16 @@ export function initStorage(engine, dynamicModules = {}) {
     }
   } else {
     // Fallback if index pointed to missing data
-    createCharacter(engine, dynamicModules);
+    createCharacter(engine);
   }
 
   return getCharacterState();
 }
 
-export function createCharacter(engine, dynamicModules = {}, initialFields = {}) {
+export function createCharacter(engine, initialFields = {}) {
   // Flush pending edits on the current character before switching away
   if (activeCharacterId) {
-    saveSheetNow(engine, dynamicModules);
+    saveSheetNow(engine);
   }
 
   clearTimeout(saveTimer);
@@ -302,19 +541,20 @@ export function createCharacter(engine, dynamicModules = {}, initialFields = {})
   const newId = generateId();
   const now = new Date().toISOString();
 
-  const blankSheet = {
-    version: SCHEMA_VERSION,
-    id: newId,
-    createdAt: now,
-    updatedAt: now,
-    sources: { ...(defaultSnapshot?.sources ?? {}) },
-    fields: { ...(defaultSnapshot?.fields ?? {}), ...initialFields },
-    modules: structuredClone(defaultSnapshot?.modules ?? {}),
-  };
+  const { payload: blankSheet } = normalizeSheetPayload(
+    {
+      version: SCHEMA_VERSION,
+      id: newId,
+      createdAt: now,
+      updatedAt: now,
+      sources: {},
+      fields: isPlainObject(initialFields) ? initialFields : {},
+    },
+    { id: newId, preserveTimestamps: true }
+  );
 
   activeCharacterId = newId;
-  applyLoadedSheet(blankSheet, engine, dynamicModules);
-
+  applyLoadedSheet(blankSheet, engine);
   writeCharacterData(newId, blankSheet);
 
   const index = readIndex();
@@ -325,15 +565,15 @@ export function createCharacter(engine, dynamicModules = {}, initialFields = {})
   return newId;
 }
 
-export function switchCharacter(characterId, engine, dynamicModules = {}) {
+export function switchCharacter(characterId, engine) {
   if (!characterId || characterId === activeCharacterId) return false;
 
   // Flush current character edits first
   if (activeCharacterId) {
-    saveSheetNow(engine, dynamicModules);
+    saveSheetNow(engine);
   }
 
-  const data = readCharacterData(characterId);
+  const data = loadAndCleanCharacter(characterId, 'switchCharacter');
   if (!data) {
     console.warn(`Character ${characterId} not found in storage.`);
     return false;
@@ -343,20 +583,24 @@ export function switchCharacter(characterId, engine, dynamicModules = {}) {
   saveTimer = null;
 
   activeCharacterId = characterId;
-  applyLoadedSheet(data, engine, dynamicModules);
+  applyLoadedSheet(data, engine);
 
   const index = readIndex();
   index.activeId = characterId;
+  const idx = index.characters.findIndex(c => c.id === characterId);
+  if (idx >= 0) {
+    index.characters[idx] = extractMetadata(data, index.characters[idx]);
+  }
   writeIndex(index);
 
   return true;
 }
 
-export function duplicateActiveCharacter(engine, dynamicModules = {}) {
+export function duplicateActiveCharacter(engine) {
   if (!activeCharacterId) return null;
 
-  saveSheetNow(engine, dynamicModules);
-  const current = readCharacterData(activeCharacterId);
+  saveSheetNow(engine);
+  const current = loadAndCleanCharacter(activeCharacterId, 'duplicateActiveCharacter');
   if (!current) return null;
 
   const newId = generateId();
@@ -371,19 +615,21 @@ export function duplicateActiveCharacter(engine, dynamicModules = {}) {
     copy.fields['character-name'] = `${copy.fields['character-name']} (Copy)`;
   }
 
+  const { payload: cleanCopy } = normalizeSheetPayload(copy, { id: newId, preserveTimestamps: true });
+
   activeCharacterId = newId;
-  applyLoadedSheet(copy, engine, dynamicModules);
-  writeCharacterData(newId, copy);
+  applyLoadedSheet(cleanCopy, engine);
+  writeCharacterData(newId, cleanCopy);
 
   const index = readIndex();
   index.activeId = newId;
-  index.characters.push(extractMetadata(copy));
+  index.characters.push(extractMetadata(cleanCopy));
   writeIndex(index);
 
   return newId;
 }
 
-export function deleteCharacter(characterId, engine, dynamicModules = {}) {
+export function deleteCharacter(characterId, engine) {
   if (!characterId) return;
 
   const deletingActive = characterId === activeCharacterId;
@@ -402,23 +648,21 @@ export function deleteCharacter(characterId, engine, dynamicModules = {}) {
 
     if (index.characters.length > 0) {
       const nextId = index.characters[0].id;
-      index.activeId = nextId;
-      writeIndex(index);
+      const nextData = loadAndCleanCharacter(nextId, 'deleteCharacter');
 
-      const nextData = readCharacterData(nextId);
       if (nextData) {
         activeCharacterId = nextId;
-        applyLoadedSheet(nextData, engine, dynamicModules);
-        document.dispatchEvent(new CustomEvent('characters-updated', {
-          detail: { activeId: activeCharacterId, characters: index.characters },
-        }));
+        applyLoadedSheet(nextData, engine);
+        index.activeId = nextId;
+        writeIndex(index);
       } else {
-        createCharacter(engine, dynamicModules);
+        writeIndex(index);
+        createCharacter(engine);
       }
     } else {
       index.activeId = null;
       writeIndex(index);
-      createCharacter(engine, dynamicModules);
+      createCharacter(engine);
     }
   } else {
     writeIndex(index);
@@ -433,8 +677,8 @@ export function getCharacterState() {
   };
 }
 
-export function exportSheetToFile(engine, dynamicModules = {}) {
-  const payload = buildSavePayload(engine, dynamicModules);
+export function exportSheetToFile(engine) {
+  const payload = buildSavePayload(engine);
   const meta = extractMetadata(payload);
   const safeName = meta.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'pf2e-character';
 
@@ -447,36 +691,44 @@ export function exportSheetToFile(engine, dynamicModules = {}) {
   URL.revokeObjectURL(url);
 }
 
-export async function importSheetFromFile(file, engine, dynamicModules = {}) {
+export async function importSheetFromFile(file, engine) {
   const text = await file.text();
   const imported = JSON.parse(text);
 
-  // Flush current character before importing into a new character slot
+  validateImportedSheet(imported);
+
+  // Flush current character only after the uploaded file passes validation
   if (activeCharacterId) {
-    saveSheetNow(engine, dynamicModules);
+    saveSheetNow(engine);
   }
 
   const newId = generateId();
-  const now = new Date().toISOString();
-
-  const payload = {
-    version: SCHEMA_VERSION,
+  const { payload, report } = normalizeSheetPayload(imported, {
     id: newId,
-    createdAt: now,
-    updatedAt: now,
-    sources: imported.sources || {},
-    fields: imported.fields || {},
-    modules: imported.modules || {},
-  };
+    preserveTimestamps: false,
+  });
 
-  activeCharacterId = newId;
-  applyLoadedSheet(payload, engine, dynamicModules);
-  writeCharacterData(newId, payload);
+  const meta = extractMetadata(payload);
+  if (hasReportChanges(report)) {
+    logMigrationReport(`import (${file.name})`, meta.name, newId, report);
+  } else {
+    console.log(`[Storage Update] Imported "${file.name}" as "${meta.name}" (${newId}) — schema already clean.`);
+  }
 
-  const index = readIndex();
-  index.activeId = newId;
-  index.characters.push(extractMetadata(payload));
-  writeIndex(index);
+  const previousId = activeCharacterId;
+  try {
+    applyLoadedSheet(payload, engine);
+    activeCharacterId = newId;
+    writeCharacterData(newId, payload);
 
-  return newId;
+    const index = readIndex();
+    index.activeId = newId;
+    index.characters.push(meta);
+    writeIndex(index);
+
+    return newId;
+  } catch (err) {
+    activeCharacterId = previousId;
+    throw err;
+  }
 }
