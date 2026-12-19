@@ -125,9 +125,7 @@ function initDynamicSpellTables() {
 
         const tableHeader = container.closest(".spell-table").querySelector(".spell-table-header");
         const availableHeight = section.clientHeight - nonTableHeight - tableHeader.offsetHeight;
-        console.log(availableHeight);
         const rowCount = Math.max(1, Math.floor(availableHeight / ROW_HEIGHT));
-        console.log(rowCount);
 
         const rowData = Array.from({ length: rowCount }, (_, i) => ({
             id: `${prefix}-${i + 1}`
