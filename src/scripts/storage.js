@@ -1,3 +1,5 @@
+import { convertPathbuilderToSheet } from './pathbuilder-importer.js';
+
 const INDEX_STORAGE_KEY = 'pf2e_characters_index_v1';
 const CHAR_KEY_PREFIX = 'pf2e_character_';
 const SCHEMA_VERSION = 1;
@@ -713,6 +715,51 @@ export async function importSheetFromFile(file, engine) {
     logMigrationReport(`import (${file.name})`, meta.name, newId, report);
   } else {
     console.log(`[Storage Update] Imported "${file.name}" as "${meta.name}" (${newId}) — schema already clean.`);
+  }
+
+  const previousId = activeCharacterId;
+  try {
+    applyLoadedSheet(payload, engine);
+    activeCharacterId = newId;
+    writeCharacterData(newId, payload);
+
+    const index = readIndex();
+    index.activeId = newId;
+    index.characters.push(meta);
+    writeIndex(index);
+
+    return newId;
+  } catch (err) {
+    activeCharacterId = previousId;
+    throw err;
+  }
+}
+
+export async function importPathbuilderFromFile(file, engine) {
+  const text = await file.text();
+  let parsed;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    throw new Error('Invalid JSON file: could not parse file contents.');
+  }
+
+  // Convert before touching active character or storage
+  const rawSheet = await convertPathbuilderToSheet(parsed);
+
+  if (activeCharacterId) {
+    saveSheetNow(engine);
+  }
+
+  const newId = generateId();
+  const { payload, report } = normalizeSheetPayload(rawSheet, {
+    id: newId,
+    preserveTimestamps: false,
+  });
+
+  const meta = extractMetadata(payload);
+  if (hasReportChanges(report)) {
+    logMigrationReport(`pathbuilder-import (${file.name})`, meta.name, newId, report);
   }
 
   const previousId = activeCharacterId;

@@ -6,6 +6,7 @@ import {
     getCharacterState,
     exportSheetToFile,
     importSheetFromFile,
+    importPathbuilderFromFile
 } from '../scripts/storage.js';
 
 export function initMenuUI(engine) {
@@ -19,6 +20,7 @@ function initCharacterSwitcherUI(engine) {
   const deleteBtn = document.getElementById('delete-character-btn');
   const exportBtn = document.getElementById('export-character-btn');
   const importInput = document.getElementById('import-character-input');
+  const importPathbuilderInput = document.getElementById('import-pathbuilder-input');
 
   function renderSwitcher(activeId, characters) {
     if (!selectEl) return;
@@ -77,6 +79,19 @@ function initCharacterSwitcherUI(engine) {
     } catch (err) {
       console.error('Failed to import character:', err);
       alert('Invalid character JSON file.');
+    } finally {
+      e.target.value = '';
+    }
+  });
+
+  importPathbuilderInput?.addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      await importPathbuilderFromFile(file, engine);
+    } catch (err) {
+      console.error('Failed to import Pathbuilder character:', err);
+      alert(err?.message || 'Invalid Pathbuilder JSON file.');
     } finally {
       e.target.value = '';
     }
