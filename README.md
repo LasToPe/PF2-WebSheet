@@ -11,7 +11,7 @@ Designed to replicate the dense, structured look of traditional physical sheets 
 - **Dynamic Stat Management**: Track Level, XP, Hero Points, Dying/Wounded conditions, and core combat numbers with automated modifier calculation.
 - **Automated Inventory & Bulk**: Real-time bulk capacity tracking (Encumbered/Maximum thresholds) and automated coin/wealth conversions.
 - **Complex Page Layout**: Faithfully mirrors physical sheet ergonomics using advanced CSS Grid and Flexbox layouts.
-- **Data Persistence**: Automatically persists changes to your browser's `localStorage` and supports JSON import and export.
+- **Data Persistence & Import**: Automatically persists multiple characters to your browser's `localStorage`, with native JSON import/export and Pathbuilder 2e JSON import (enriched via Archives of Nethys lookup with local fallbacks).
 - **Modular Architecture**: Built with native ES Modules for clean separation of concerns without requiring a build step or bundler.
 - **Custom Theming & Iconography**: Uses CSS custom properties alongside Pathfinder-specific action glyph SVGs.
 
@@ -36,9 +36,12 @@ PF2-WebSheet/
 └── src/                # Application root
     ├── index.html      # Main markup & entry point
     ├── assets/
+    │   ├── fonts/      # Custom typography & icon fonts
     │   └── images/     # Logos, graphical UI elements
-    ├── modules/        # ES Module logic
-    ├── scripts/        # General helper utilities
+    ├── modules/        # ES Module UI & sheet logic
+    ├── scripts/        # Engine, storage, Pathbuilder importer & AoN lookup
+    │   ├── lookup/     # Archives of Nethys client & fallbacks
+    │   └── pathbuilder/ # Pathbuilder JSON mappers
     └── styles/         # CSS stylesheets
 ```
 
@@ -46,7 +49,7 @@ PF2-WebSheet/
 
 ## ⚙️ Getting Started & Local Setup
 
-Because this project utilizes native JavaScript ES Modules, opening index.html directly via file:/// in a standard browser will fail due to CORS security rules. Choose one of the following methods to run or preview the sheet:
+Because this project utilizes native JavaScript ES Modules, opening `index.html` directly via `file:///` in a standard browser will fail due to CORS security rules. Choose one of the following methods to run or preview the sheet:
 
 ### Option 1: VS Code Integrated Browser (Recommended)
 You can preview and interact with the sheet directly inside VS Code without installing third-party extensions:
