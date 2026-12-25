@@ -6,6 +6,7 @@ import {
     getCharacterState,
     exportSheetToFile,
     importSheetFromFile,
+    importPathbuilderFromFile
 } from '../scripts/storage.js';
 
 export function initMenuUI(engine) {
@@ -19,6 +20,9 @@ function initCharacterSwitcherUI(engine) {
   const deleteBtn = document.getElementById('delete-character-btn');
   const exportBtn = document.getElementById('export-character-btn');
   const importInput = document.getElementById('import-character-input');
+  const importPathbuilderInput = document.getElementById('import-pathbuilder-input');
+  const importPathbuilderLabel = document.getElementById('import-pathbuilder-label');
+  const importPathbuilderText = importPathbuilderLabel?.querySelector('.import-label-text');
 
   function renderSwitcher(activeId, characters) {
     if (!selectEl) return;
@@ -78,6 +82,32 @@ function initCharacterSwitcherUI(engine) {
       console.error('Failed to import character:', err);
       alert('Invalid character JSON file.');
     } finally {
+      e.target.value = '';
+    }
+  });
+
+  importPathbuilderInput?.addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    importPathbuilderInput.disabled = true;
+    importPathbuilderLabel?.classList.add('is-loading');
+    importPathbuilderLabel?.setAttribute('aria-busy', 'true');
+    if (importPathbuilderText) importPathbuilderText.textContent = 'Importing...';
+
+    try {
+      const result = await importPathbuilderFromFile(file, engine);
+      if (result?.warnings?.length) {
+        alert(result.warnings.join('\n\n'));
+      }
+    } catch (err) {
+      console.error('Failed to import Pathbuilder character:', err);
+      alert(err?.message || 'Invalid Pathbuilder JSON file.');
+    } finally {
+      importPathbuilderInput.disabled = false;
+      importPathbuilderLabel?.classList.remove('is-loading');
+      importPathbuilderLabel?.removeAttribute('aria-busy');
+      if (importPathbuilderText) importPathbuilderText.textContent = 'Import Pathbuilder';
       e.target.value = '';
     }
   });
