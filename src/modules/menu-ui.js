@@ -10,7 +10,72 @@ import {
 } from '../scripts/storage.js';
 
 export function initMenuUI(engine) {
+    initMenuDrawer();
     initCharacterSwitcherUI(engine);
+}
+
+function initMenuDrawer() {
+    const toggleBtn = document.getElementById('menu-toggle-btn');
+    const closeBtn = document.getElementById('menu-close-btn');
+    const drawer = document.getElementById('menu-drawer');
+    const backdrop = document.getElementById('menu-backdrop');
+
+    if (!toggleBtn || !drawer || !backdrop) return;
+
+    function isOpen() {
+        return drawer.classList.contains('is-open');
+    }
+
+    function openMenu() {
+        drawer.inert = false;
+        drawer.setAttribute('aria-hidden', 'false');
+        drawer.classList.add('is-open');
+        backdrop.classList.add('is-open');
+        toggleBtn.setAttribute('aria-expanded', 'true');
+        (closeBtn || drawer).focus();
+    }
+
+    function closeMenu({ restoreFocus = true } = {}) {
+        if (!isOpen()) return;
+        drawer.classList.remove('is-open');
+        backdrop.classList.remove('is-open');
+        drawer.setAttribute('aria-hidden', 'true');
+        drawer.inert = true;
+        toggleBtn.setAttribute('aria-expanded', 'false');
+        if (restoreFocus) {
+            toggleBtn.focus();
+        }
+    }
+
+    toggleBtn.addEventListener('click', () => {
+        if (isOpen()) {
+            closeMenu();
+        } else {
+            openMenu();
+        }
+    });
+
+    closeBtn?.addEventListener('click', () => closeMenu());
+    backdrop.addEventListener('click', () => closeMenu());
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && isOpen()) {
+            closeMenu();
+        }
+    });
+
+    // Close drawer after one-off actions so the user sees the updated sheet
+    const autoCloseIds = [
+        'new-character-btn',
+        'duplicate-character-btn',
+        'export-character-btn',
+        'toggle-notes-page-btn'
+    ];
+    for (const id of autoCloseIds) {
+        document.getElementById(id)?.addEventListener('click', () => {
+            closeMenu({ restoreFocus: false });
+        });
+    }
 }
 
 function initCharacterSwitcherUI(engine) {

@@ -71,26 +71,57 @@
         </symbol>
     </svg>
 
-    <div class="character-toolbar" data-no-save>
-        <label for="character-select">Character:</label>
-        <select id="character-select"></select>
+    <div class="menu-ui" data-no-save>
+        <button type="button" id="menu-toggle-btn" aria-expanded="false" aria-controls="menu-drawer"
+            aria-label="Open menu" title="Menu">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+        </button>
 
-        <button type="button" id="new-character-btn">New</button>
-        <button type="button" id="duplicate-character-btn">Duplicate</button>
-        <button type="button" id="delete-character-btn">Delete</button>
-        <button type="button" id="export-character-btn">Export JSON</button>
+        <div id="menu-backdrop" aria-hidden="true"></div>
 
-        <label>
-            Import JSON
-            <input type="file" id="import-character-input" accept=".json,application/json" hidden>
-        </label>
+        <aside id="menu-drawer" aria-label="Sheet menu" aria-hidden="true" inert>
+            <div class="menu-drawer-header">
+                <span class="menu-drawer-title">Menu</span>
+                <button type="button" id="menu-close-btn" aria-label="Close menu" title="Close menu">&times;</button>
+            </div>
 
-        <label id="import-pathbuilder-label">
-            <span class="import-label-text">Import Pathbuilder</span>
-            <input type="file" id="import-pathbuilder-input" accept=".json,application/json" hidden>
-        </label>
+            <section class="menu-section">
+                <h2 class="menu-section-heading">Character</h2>
+                <label class="menu-field-label" for="character-select">Active Character</label>
+                <div class="menu-select-wrap">
+                    <select id="character-select"></select>
+                </div>
+                <div class="menu-btn-group">
+                    <button type="button" class="menu-btn" id="new-character-btn">New</button>
+                    <button type="button" class="menu-btn" id="duplicate-character-btn">Duplicate</button>
+                    <button type="button" class="menu-btn menu-btn-danger" id="delete-character-btn">Delete</button>
+                </div>
+            </section>
 
-        <button type="button" id="toggle-notes-page-btn">Add Notes Page</button>
+            <section class="menu-section">
+                <h2 class="menu-section-heading">Import &amp; Export</h2>
+                <div class="menu-btn-stack">
+                    <button type="button" class="menu-btn" id="export-character-btn">Export JSON</button>
+                    <label class="menu-btn menu-file-label">
+                        Import JSON
+                        <input type="file" id="import-character-input" accept=".json,application/json" hidden>
+                    </label>
+                    <label class="menu-btn menu-file-label" id="import-pathbuilder-label">
+                        <span class="import-label-text">Import Pathbuilder</span>
+                        <input type="file" id="import-pathbuilder-input" accept=".json,application/json" hidden>
+                    </label>
+                </div>
+            </section>
+
+            <section class="menu-section">
+                <h2 class="menu-section-heading">Sheet Options</h2>
+                <div class="menu-btn-stack">
+                    <button type="button" class="menu-btn" id="toggle-notes-page-btn">Add Notes Page</button>
+                </div>
+            </section>
+        </aside>
     </div>
 
     <nav id="page-switcher" data-no-save aria-label="Page navigation">

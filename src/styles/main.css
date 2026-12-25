@@ -36,7 +36,7 @@ page {
     background: white;
     display: flex;
     flex-direction: column;
-    margin: 0 auto 0.5cm;
+    margin: 0.5cm auto;
     width: 21cm;
     height: 29.7cm;
     padding: 1cm;
@@ -311,12 +311,255 @@ textarea:focus {
 
 /* #endregion */
 
-/* #region Character Toolbar */
+/* #region Shared Component: Burger Menu */
 
-.character-toolbar label.is-loading {
-    opacity: 0.65;
+.menu-ui {
+    @media print {
+        display: none;
+    }
+}
+
+#menu-toggle-btn {
+    position: fixed;
+    top: 0.65rem;
+    left: 0.65rem;
+    z-index: 150;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid var(--color-base-brown-50pct);
+    background: rgba(255, 255, 255, 0.78);
+    color: var(--color-header-green);
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+
+    &:hover,
+    &:focus-visible {
+        background: #fff;
+        border-color: var(--color-base-brown);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+        outline: none;
+    }
+
+    &:focus-visible {
+        box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+}
+
+#menu-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 190;
+    background: rgba(0, 0, 0, 0.35);
+    opacity: 0;
+    visibility: hidden;
     pointer-events: none;
-    cursor: wait;
+    transition: opacity 0.12s ease, visibility 0s linear 0.12s;
+
+    &.is-open {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transition: opacity 0.12s ease, visibility 0s linear 0s;
+    }
+}
+
+#menu-drawer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 200;
+    width: min(300px, 85vw);
+    padding: 1rem;
+    box-sizing: border-box;
+    background: #fff;
+    border-right: 2px solid var(--color-base-brown);
+    box-shadow: 4px 0 18px rgba(0, 0, 0, 0.22);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform 0.12s ease, visibility 0s linear 0.12s;
+
+    &.is-open {
+        transform: translateX(0);
+        visibility: visible;
+        transition: transform 0.12s ease, visibility 0s linear 0s;
+    }
+}
+
+.menu-drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 0.45rem;
+    border-bottom: 2px solid var(--color-header-green);
+}
+
+.menu-drawer-title {
+    font-family: "Taroca", sans-serif;
+    font-size: 1.2rem;
+    color: var(--color-header-green);
+    letter-spacing: 0.02em;
+}
+
+#menu-close-btn {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--color-header-green);
+    font-size: 1.45rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+
+    &:hover {
+        background: rgba(0, 42, 23, 0.08);
+        border-color: var(--color-base-brown-50pct);
+    }
+
+    &:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 2px var(--focus-ring);
+    }
+}
+
+.menu-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.menu-section-heading {
+    margin: 0;
+    padding-bottom: 0.2rem;
+    border-bottom: 1.5px solid var(--color-header-green);
+    font-family: "Taroca", sans-serif;
+    font-size: 0.85rem;
+    font-weight: normal;
+    color: var(--color-header-green);
+}
+
+.menu-field-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--color-base-brown);
+}
+
+.menu-select-wrap {
+    position: relative;
+
+    &::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        right: 0.65rem;
+        width: 6px;
+        height: 6px;
+        border-right: 1.5px solid var(--color-base-brown);
+        border-bottom: 1.5px solid var(--color-base-brown);
+        transform: translateY(-65%) rotate(45deg);
+        pointer-events: none;
+    }
+}
+
+#character-select {
+    width: 100%;
+    padding: 0.45rem 1.75rem 0.45rem 0.55rem;
+    border: 1.5px solid var(--color-base-brown);
+    background: #fff;
+    color: #1a1a1a;
+    font-size: 0.85rem;
+    cursor: pointer;
+
+    &:hover {
+        border-color: var(--color-header-green);
+    }
+
+    &:focus-visible {
+        outline: none;
+        border-color: var(--color-header-green);
+        box-shadow: 0 0 0 2px var(--focus-ring);
+    }
+}
+
+.menu-btn-group {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.4rem;
+}
+
+.menu-btn-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.menu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 0.45rem 0.6rem;
+    box-sizing: border-box;
+    border: 1.5px solid var(--color-base-brown);
+    background: #fff;
+    color: #1a1a1a;
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+
+    &:hover {
+        background: rgba(111, 71, 62, 0.08);
+        border-color: var(--color-header-green);
+    }
+
+    &:active {
+        background: rgba(111, 71, 62, 0.16);
+    }
+
+    &:focus-visible,
+    &:focus-within {
+        outline: none;
+        box-shadow: 0 0 0 2px var(--focus-ring);
+    }
+
+    &[aria-pressed="true"] {
+        background: var(--color-header-green);
+        border-color: var(--color-header-green);
+        color: #fff;
+    }
+
+    &.is-loading {
+        opacity: 0.65;
+        pointer-events: none;
+        cursor: wait;
+    }
+}
+
+.menu-btn-danger {
+    color: #8b1e1e;
+    border-color: rgba(139, 30, 30, 0.55);
+
+    &:hover {
+        background: #fdf2f2;
+        border-color: #8b1e1e;
+    }
 }
 
 /* #endregion */
