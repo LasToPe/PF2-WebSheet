@@ -746,6 +746,7 @@ export async function importPathbuilderFromFile(file, engine) {
 
   // Convert before touching active character or storage
   const rawSheet = await convertPathbuilderToSheet(parsed);
+  const warnings = Array.isArray(rawSheet?.warnings) ? rawSheet.warnings : [];
 
   if (activeCharacterId) {
     saveSheetNow(engine);
@@ -773,7 +774,7 @@ export async function importPathbuilderFromFile(file, engine) {
     index.characters.push(meta);
     writeIndex(index);
 
-    return newId;
+    return { id: newId, warnings };
   } catch (err) {
     activeCharacterId = previousId;
     throw err;

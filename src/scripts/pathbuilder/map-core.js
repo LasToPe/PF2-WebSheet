@@ -107,7 +107,6 @@ export function mapDefenses(build, lookup, modsByAttr, { sources }) {
     sources['ac-armor-type'] = (wornArmor && ARMOR_PROF_MAP[wornArmor.prof]) || 'auto';
 
     const dexCap = armorLookup?.dc ?? null;
-    sources['ac-dex-cap'] = dexCap;
     sources['ac-base'] = 10;
     sources['ac-dex'] = build.acTotal?.acAbilityBonus != null
         ? Number(build.acTotal.acAbilityBonus)

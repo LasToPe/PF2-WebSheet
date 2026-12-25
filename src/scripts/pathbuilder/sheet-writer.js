@@ -42,6 +42,7 @@ export function createSheetWriter() {
     const sources = {};
     const fields = {};
     const notesSections = [];
+    const warnings = [];
 
     const appendField = (key, text, separator = '\n') => {
         if (!text) return;
@@ -62,6 +63,10 @@ export function createSheetWriter() {
         if (text) notesSections.push(text);
     };
 
+    const addWarning = (message) => {
+        if (message) warnings.push(message);
+    };
+
     const fillColumns = (columns, items, writeRow, onOverflow) => {
         let offset = 0;
         for (const { prefix, max } of columns) {
@@ -79,7 +84,7 @@ export function createSheetWriter() {
             fields['notes-page-enabled'] = true;
             fields['full-page-notes'] = notesSections.join('\n\n');
         }
-        return { sources, fields };
+        return { sources, fields, warnings };
     };
 
     return {
@@ -89,6 +94,7 @@ export function createSheetWriter() {
         appendClassSlot,
         addNoteSection,
         addNoteBlock,
+        addWarning,
         fillColumns,
         result,
     };

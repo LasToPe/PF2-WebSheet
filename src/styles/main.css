@@ -310,3 +310,13 @@ textarea:focus {
 }
 
 /* #endregion */
+
+/* #region Character Toolbar */
+
+.character-toolbar label.is-loading {
+    opacity: 0.65;
+    pointer-events: none;
+    cursor: wait;
+}
+
+/* #endregion */

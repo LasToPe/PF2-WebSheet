@@ -26,7 +26,7 @@ const SOURCE_FIELDS = [
     'item_category',
 ];
 
-// Session-only in-memory cache (never touches localStorage; null indicates a cached miss)
+// Session-only in-memory cache (never touches localStorage)
 export const sessionCache = {
     spells: new Map(),
     weapons: new Map(),
@@ -313,7 +313,6 @@ export async function fetchMissingGroup(
             }
 
             if (!matched) {
-                sessionCache[targetBuckets[0]].set(cacheKey, null);
                 debug.recordMiss(categories, rawName);
             }
         }

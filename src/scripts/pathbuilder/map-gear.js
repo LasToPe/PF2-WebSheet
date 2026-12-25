@@ -169,6 +169,7 @@ export function mapInventory(build, lookup, wornArmor, armorLookup, sheet) {
     }
 
     const overflowInventory = [];
+    const overflowInvested = [];
     const fillBucket = (items, prefix, maxRows, hasInvested = false) => {
         let investedCount = 0;
         sheet.fillColumns(
@@ -178,9 +179,17 @@ export function mapInventory(build, lookup, wornArmor, armorLookup, sheet) {
                 fields[`${rowKey}-description`] = item.desc;
                 sources[`${rowKey}-bulk`] = item.bulk;
                 if (hasInvested) {
-                    const allowInvest = item.invested && investedCount < LIMITS.MAX_INVESTED;
-                    if (allowInvest) investedCount++;
-                    fields[`${rowKey}-invested`] = allowInvest;
+                    if (item.invested) {
+                        if (investedCount < LIMITS.MAX_INVESTED) {
+                            investedCount++;
+                            fields[`${rowKey}-invested`] = true;
+                        } else {
+                            fields[`${rowKey}-invested`] = false;
+                            overflowInvested.push(item.desc);
+                        }
+                    } else {
+                        fields[`${rowKey}-invested`] = false;
+                    }
                 }
             },
             (item) => overflowInventory.push(`[${prefix}] ${item.desc}`)
@@ -190,6 +199,16 @@ export function mapInventory(build, lookup, wornArmor, armorLookup, sheet) {
     fillBucket(heldItems, 'held', LIMITS.HELD, false);
     fillBucket(consumableItems, 'consumable', LIMITS.CONSUMABLE, false);
     fillBucket(wornItems, 'worn', LIMITS.WORN, true);
+
+    if (overflowInvested.length > 0) {
+        sheet.addWarning(
+            `More than ${LIMITS.MAX_INVESTED} invested items found. The following items were imported without the Invested checkbox checked: ${overflowInvested.join(', ')}.`
+        );
+        sheet.addNoteSection(
+            'Invested Limit Reached',
+            overflowInvested.map(desc => `- ${desc} (exceeded ${LIMITS.MAX_INVESTED}-item invested limit)`)
+        );
+    }
 
     sheet.addNoteSection('Overflow Inventory', overflowInventory);
 }
