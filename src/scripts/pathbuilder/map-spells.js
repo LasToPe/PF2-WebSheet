@@ -56,11 +56,10 @@ function mapPrimaryCaster(primary, lookup, sheet, cantripsQueue, overflowSpells)
         }
     }
 
-    const col1Max = countDynamicRows('spell-col1', 'name') || LIMITS.DEFAULT_SPELL_COL;
-    const col2Max = countDynamicRows('spell-col2', 'name') || LIMITS.DEFAULT_SPELL_COL;
+    const spellsMax = countDynamicRows('spell', 'name') || LIMITS.DEFAULT_SPELLS;
 
     sheet.fillColumns(
-        [{ prefix: 'spell-col1', max: col1Max }, { prefix: 'spell-col2', max: col2Max }],
+        [{ prefix: 'spell', max: spellsMax }],
         mainSpellsQueue,
         (rowKey, sp) => {
             fields[`${rowKey}-name`] = sp.name;

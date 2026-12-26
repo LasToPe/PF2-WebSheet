@@ -9,7 +9,7 @@ export const LIMITS = {
     INNATE: 8,
     RITUAL_COL: 5,
     DEFAULT_CANTRIPS: 25,
-    DEFAULT_SPELL_COL: 27,
+    DEFAULT_SPELLS: 54,
     MAX_FOCUS_POINTS: 3,
 };
 

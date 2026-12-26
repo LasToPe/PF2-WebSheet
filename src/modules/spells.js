@@ -82,38 +82,31 @@ function initDynamicSpellTables() {
     const DYNAMIC_TABLES_CONFIG = [
         {
             sectionId: "cantrips-section",
-            containerId: "cantrips-rows-container",
+            containerIds: ["cantrips-rows-container"],
             templateId: "cantrip-row-template",
-            prefix: "cantrip",
-            count: 25
+            prefix: "cantrip"
         },
         {
             sectionId: "main-spells-section",
-            containerId: "spells-left-subcolumn",
+            containerIds: ["spells-left-subcolumn", "spells-right-subcolumn"],
             templateId: "main-spell-row-template",
-            prefix: "spell-col1",
-            count: 27
-        },
-        {
-            sectionId: "main-spells-section",
-            containerId: "spells-right-subcolumn",
-            templateId: "main-spell-row-template",
-            prefix: "spell-col2",
-            count: 27
+            prefix: "spell"
         }
     ];
 
     const ROW_HEIGHT = 20;
 
-    DYNAMIC_TABLES_CONFIG.forEach(({ sectionId, containerId, templateId, prefix, count }) => {
+    DYNAMIC_TABLES_CONFIG.forEach(({ sectionId, containerIds, templateId, prefix }) => {
         const section = document.getElementById(sectionId);
-        const container = document.getElementById(containerId);
-        if (!section || !container) return;
+        const containers = containerIds.map(id => document.getElementById(id)).filter(Boolean);
+        if (!section || containers.length === 0) return;
+
+        const firstContainer = containers[0];
 
         // Measure table's allocated height
         let nonTableHeight = 0;
         for (const child of section.children) {
-            if (!child.contains(container)) {
+            if (!child.contains(firstContainer)) {
                 nonTableHeight += child.offsetHeight
                     + parseFloat(window.getComputedStyle(child).marginTop)
                     + parseFloat(window.getComputedStyle(child).marginBottom);
@@ -123,16 +116,19 @@ function initDynamicSpellTables() {
             }
         }
 
-        const tableHeader = container.closest(".spell-table").querySelector(".spell-table-header");
+        const tableHeader = firstContainer.closest(".spell-table").querySelector(".spell-table-header");
         const availableHeight = section.clientHeight - nonTableHeight - tableHeader.offsetHeight;
-        const rowCount = Math.max(1, Math.floor(availableHeight / ROW_HEIGHT));
+        const rowsPerColumn = Math.max(1, Math.floor(availableHeight / ROW_HEIGHT));
 
-        const rowData = Array.from({ length: rowCount }, (_, i) => ({
+        const rowData = Array.from({ length: rowsPerColumn * containers.length }, (_, i) => ({
             id: `${prefix}-${i + 1}`
         }));
 
-        const fragment = renderTemplate(templateId, rowData, ["id"]);
-        container.appendChild(fragment);
+        containers.forEach((container, colIndex) => {
+            const slice = rowData.slice(colIndex * rowsPerColumn, (colIndex + 1) * rowsPerColumn);
+            const fragment = renderTemplate(templateId, slice, ["id"]);
+            container.appendChild(fragment);
+        });
     });
 }
 

@@ -107,10 +107,50 @@ function restoreEngineInputs(sources = {}) {
   });
 }
 
+function migrateLegacySpellFields(rawFields) {
+  let col1Max = 0;
+  const col1Regex = /^spell-col1-(\d+)-(name|actions|rank|prep)$/;
+  const col2Regex = /^spell-col2-(\d+)-(name|actions|rank|prep)$/;
+
+  for (const key of Object.keys(rawFields)) {
+    const match = col1Regex.exec(key);
+    if (match) {
+      col1Max = Math.max(col1Max, Number(match[1]));
+    }
+  }
+
+  if (col1Max === 0 && !Object.keys(rawFields).some(k => col2Regex.test(k))) {
+    return rawFields;
+  }
+
+  const migrated = { ...rawFields };
+  for (const [key, value] of Object.entries(rawFields)) {
+    const m1 = col1Regex.exec(key);
+    if (m1) {
+      const targetKey = `spell-${Number(m1[1])}-${m1[2]}`;
+      if (!Object.hasOwn(migrated, targetKey) || migrated[targetKey] === '') {
+        migrated[targetKey] = value;
+      }
+      continue;
+    }
+
+    const m2 = col2Regex.exec(key);
+    if (m2) {
+      const targetKey = `spell-${col1Max + Number(m2[1])}-${m2[2]}`;
+      if (!Object.hasOwn(migrated, targetKey) || migrated[targetKey] === '') {
+        migrated[targetKey] = value;
+      }
+    }
+  }
+
+  return migrated;
+}
+
 function normalizeSheetPayload(rawData, { id = null, preserveTimestamps = true } = {}) {
   const safeData = isPlainObject(rawData) ? rawData : {};
   const rawSources = isPlainObject(safeData.sources) ? safeData.sources : {};
   const rawFields = isPlainObject(safeData.fields) ? safeData.fields : {};
+  const effectiveFields = migrateLegacySpellFields(rawFields);
 
   const defaultSources = defaultSnapshot?.sources ?? {};
   const defaultFields = defaultSnapshot?.fields ?? {};
@@ -150,8 +190,8 @@ function normalizeSheetPayload(rawData, { id = null, preserveTimestamps = true }
   const cleanFields = {};
   for (const [key, defaultValue] of Object.entries(defaultFields)) {
     let candidate;
-    if (Object.hasOwn(rawFields, key) && rawFields[key] !== undefined) {
-      candidate = rawFields[key];
+    if (Object.hasOwn(effectiveFields, key) && effectiveFields[key] !== undefined) {
+      candidate = effectiveFields[key];
     } else if (Object.hasOwn(rawSources, key) && rawSources[key] !== undefined) {
       // Migrate key that moved from sources -> fields
       candidate = rawSources[key];
