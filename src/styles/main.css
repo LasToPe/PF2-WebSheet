@@ -48,12 +48,25 @@ page[hidden] {
     display: none;
 }
 
+@media screen and (min-width: 1080px) {
+    page {
+        zoom: 1.25;
+    }
+}
+
+@media screen and (min-width: 1280px) {
+    page {
+        zoom: 1.5;
+    }
+}
+
 @media print {
     body,
     page {
         background: white;
         margin: 0;
         box-shadow: none;
+        zoom: 1;
     }
 }
 
