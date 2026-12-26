@@ -1018,7 +1018,7 @@
 
     .weapon-block {
         display: grid;
-        grid-template-columns: 5fr 2fr 3fr 5fr;
+        grid-template-columns: 6.5fr 2fr 3fr 3.5fr;
         grid-template-rows: repeat(3, auto);
         gap: 0.1cm;
     }
@@ -1109,49 +1109,6 @@
         border: 2px solid black;
         box-sizing: border-box;
         text-align: center;
-    }
-
-    .damage-types {
-        position: relative;
-        display: flex;
-        flex-direction: column;
-    }
-
-    .damage-types input[type="radio"] {
-        opacity: 0;
-        position: absolute;
-    }
-
-    .damage-types label {
-        position: relative;
-        cursor: pointer;
-        display: block;
-        padding-left: calc(2 * 2px + 0.6em);
-        font-size: 0.5em;
-        font-weight: bold;
-        line-height: 1.05;
-
-        &::before,
-        &::after {
-            content: "";
-            left: 1px;
-            top: 50%;
-            width: 0.7em;
-            height: 0.7em;
-            border: 0.7px solid black;
-            border-radius: 50%;
-            position: absolute;
-            transform: translateY(-50%);
-        }
-
-        &::after {
-            background-color: var(--color-base-brown);
-            opacity: 0;
-        }
-
-        &:has(input:checked)::after {
-            opacity: 1;
-        }
     }
 
     .weapon-notes {

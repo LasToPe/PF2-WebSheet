@@ -99,20 +99,18 @@ export function mapWeapons(build, lookup, modsByAttr, level, sheet) {
             noteParts.push(`${w.prof || 'weapon'} prof: ${RANK_LABEL[wProfRank] || 'U'}`);
         }
 
+        const dType = String(w.damageType || '').trim().toUpperCase();
+        const formattedDamage = dType ? `${damageText} (${dType})` : damageText;
+
         if (slot == null) {
-            overflowWeapons.push(`${w.display || w.name}: +${w.attack ?? '?'} (${damageText} ${w.damageType || ''}) ${noteParts.join(', ')}`);
+            overflowWeapons.push(`${w.display || w.name}: +${w.attack ?? '?'} (${formattedDamage}) ${noteParts.join(', ')}`);
             continue;
         }
 
         fields[`weapon-${slot}-name`] = w.display || w.name || '';
         sources[`weapon-${slot}-attack-item`] = Number(w.pot) || 0;
         sources[`weapon-${slot}-notes`] = noteParts.join(', ');
-        fields[`weapon-${slot}-damage`] = damageText;
-
-        const dType = String(w.damageType || '').toUpperCase();
-        fields[`weapon-${slot}-damage-type-b`] = dType === 'B';
-        fields[`weapon-${slot}-damage-type-p`] = dType === 'P';
-        fields[`weapon-${slot}-damage-type-s`] = dType === 'S';
+        fields[`weapon-${slot}-damage`] = formattedDamage;
     }
 
     sheet.addNoteSection('Additional Weapons', overflowWeapons);
