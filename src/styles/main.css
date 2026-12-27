@@ -11,6 +11,7 @@
     --color-header-green: rgb(0, 42, 23);
     --color-base-brown-50pct: rgba(111, 71, 62, 0.5);
     --focus-ring: rgba(111, 71, 62, 0.45);
+    --focus-bg: rgba(0, 42, 23, 0.04);
 }
 
 /* #endregion */
@@ -74,6 +75,7 @@ page[hidden] {
     font-family: inherit;
     margin: 0;
     min-width: 0;
+    background: transparent;
     -webkit-appearance: none;
     appearance: none;
     border-radius: 0;
@@ -97,8 +99,14 @@ textarea {
 }
 
 input:focus,
-textarea:focus {
+textarea:focus,
+select:focus {
     outline: none;
+}
+
+page :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select):not([readonly]):focus-visible {
+    outline: none;
+    background-color: var(--focus-bg);
 }
 
 /* #endregion */
@@ -143,7 +151,6 @@ textarea:focus {
     height: 1.25em;
     border: none;
     width: calc(100% - 4px);
-    background: transparent;
 }
 
 .basic-input-container.secondary {
@@ -175,7 +182,6 @@ textarea:focus {
 
 .calc-input-container > input {
     border: none;
-    background: transparent;
     padding: 0;
     text-align: center;
     font-size: 0.7em;
@@ -217,11 +223,9 @@ textarea:focus {
     text-align-last: center;
 }
 
-.calc-labels .key-attr-select:hover,
-.calc-labels .key-attr-select:focus-visible {
+.calc-labels .key-attr-select:hover {
     background-color: rgba(0, 0, 0, 0.06);
     border-bottom-style: solid;
-    outline: none;
 }
 
 /* #endregion */

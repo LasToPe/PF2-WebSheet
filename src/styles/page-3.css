@@ -22,7 +22,6 @@
         width: 100%;
         height: 100%;
         border: none;
-        background: transparent;
         padding: 1px 4px;
         font-family: 'Open Sans', sans-serif;
         font-size: 0.65rem;
@@ -33,20 +32,12 @@
         width: 100%;
         height: 100%;
         border: none;
-        background: transparent;
         padding: 2px 4px;
         font-family: 'Open Sans', sans-serif;
         font-size: 0.65rem;
         line-height: 1.25;
         resize: none;
         box-sizing: border-box;
-    }
-
-    .table-cell input[type="text"]:focus-visible,
-    .table-cell .cell-textarea:focus-visible,
-    .sketch-input:focus-visible {
-        outline: none;
-        background-color: rgba(0, 42, 23, 0.04);
     }
 
     #character-identity-grid {

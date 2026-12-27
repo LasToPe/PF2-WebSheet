@@ -40,7 +40,6 @@
         min-width: 0;
         height: 100%;
         border: none;
-        background: transparent;
         padding: 0.2cm;
         font-family: 'Open Sans', sans-serif;
         font-size: 0.75rem;
@@ -55,11 +54,6 @@
 
     #full-page-notes-col2:not([hidden]) {
         border-left: 1px solid rgba(111, 71, 62, 0.3);
-    }
-
-    .notes-page-textarea:focus-visible {
-        outline: none;
-        background-color: rgba(0, 42, 23, 0.04);
     }
 
     @media print {

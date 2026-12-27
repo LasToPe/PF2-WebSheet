@@ -182,7 +182,6 @@
         width: 100%;
         height: 100%;
         border: none;
-        background: transparent;
         padding: 8px 0 0 0;
         font-family: 'Open Sans', sans-serif;
         font-size: 0.75rem;
@@ -193,18 +192,12 @@
         width: 100%;
         height: 100%;
         border: none;
-        background: transparent;
         padding: 0.7rem 0 0 0;
         resize: none;
         font-family: 'Open Sans', sans-serif;
         font-size: 0.75rem;
         line-height: 1.2;
         box-sizing: border-box;
-    }
-
-    .feat-input:focus-visible,
-    .feat-input-multi:focus-visible {
-        background-color: rgba(111, 71, 62, 0.05);
     }
 
     /* ==========================================================================
@@ -300,7 +293,6 @@
         width: 100%;
         height: 100%;
         border: none;
-        background: transparent;
         font-family: 'Open Sans', sans-serif;
         font-size: 0.65rem;
         padding: 0 4px;
@@ -322,19 +314,6 @@
         border-left: 1px solid var(--color-base-brown);
         /* Reused token */
         text-align: center;
-    }
-
-    /* Interactive States */
-    .inventory-row:hover {
-        background-color: rgba(111, 71, 62, 0.03);
-    }
-
-    .item-desc-input:focus-visible,
-    .item-price-input:focus-visible,
-    .item-bulk-input:focus-visible {
-        outline: none;
-        background-color: rgba(0, 42, 23, 0.06);
-        /* Tint using --color-header-green */
     }
 
     /* Invested Column Checkboxes */
@@ -424,7 +403,6 @@
         text-align: center;
         font-size: 1.05rem;
         font-weight: bold;
-        background: transparent;
     }
 
     .bulk-reminders {
@@ -470,6 +448,7 @@
         height: 50px;
         border: 2px solid black;
         border-radius: 50%;
+        overflow: hidden;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -497,7 +476,7 @@
         width: 100%;
         height: 100%;
         border: none;
-        background: transparent;
+        border-radius: 50%;
         text-align: center;
         font-size: 1rem;
     }
