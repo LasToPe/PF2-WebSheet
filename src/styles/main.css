@@ -575,4 +575,62 @@ textarea:focus {
     }
 }
 
+.menu-drawer-footer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: auto;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--color-base-brown-50pct);
+    font-size: 0.8rem;
+    color: #333;
+}
+
+.menu-legal-link {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-base-brown);
+    text-decoration: none;
+
+    &:hover {
+        color: var(--color-header-green);
+        text-decoration: underline;
+    }
+
+    &:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 2px var(--focus-ring);
+    }
+}
+
+.sheet-footer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem 1.25rem;
+    font-size: 0.8rem;
+    color: #333;
+
+    @media print {
+        display: none;
+    }
+}
+
+.sheet-footer > a {
+    color: var(--color-header-green);
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+        text-decoration: underline;
+    }
+
+    &:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 2px var(--focus-ring);
+    }
+}
+
 /* #endregion */
