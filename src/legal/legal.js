@@ -153,4 +153,13 @@ async function loadDocument(doc) {
     }
 }
 
-Promise.all(DOCUMENTS.map(loadDocument));
+function scrollToHash() {
+    if (!window.location.hash) return;
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    const target = document.getElementById(id);
+    if (target) {
+        target.scrollIntoView({ block: 'start' });
+    }
+}
+
+Promise.all(DOCUMENTS.map(loadDocument)).then(scrollToHash);
