@@ -73,6 +73,7 @@ page[hidden] {
 
 :where(input:not([type="checkbox"]):not([type="radio"]), textarea, select) {
     font-family: inherit;
+    color: black;
     margin: 0;
     min-width: 0;
     background: transparent;

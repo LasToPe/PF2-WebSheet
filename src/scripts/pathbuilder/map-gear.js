@@ -80,7 +80,8 @@ export function mapWeapons(build, lookup, modsByAttr, level, sheet) {
             Number(w.attack) === expectedDexAtk &&
             Number(w.attack) !== expectedStrAtk;
 
-        const slot = isRanged || (inferredDex && !hasFinesseLookup)
+        const useRanged = isRanged || (inferredDex && !hasFinesseLookup);
+        const slot = useRanged
             ? (dexSlots.shift() ?? strSlots.shift() ?? null)
             : (strSlots.shift() ?? dexSlots.shift() ?? null);
 
@@ -92,10 +93,13 @@ export function mapWeapons(build, lookup, modsByAttr, level, sheet) {
             : '';
         const damageText = `${diceCount}${w.die || 'd4'}${dmgBonusStr}${extraDmg}`;
 
+        const validProfCats = new Set(['unarmed', 'simple', 'martial', 'advanced', 'other']);
+        const profCat = validProfCats.has(w.prof) ? w.prof : 'auto';
+
         const noteParts = [...traits];
         if (Array.isArray(w.runes) && w.runes.length > 0) noteParts.push(...w.runes);
         if (w.mat) noteParts.push(w.mat);
-        if (wProfRank !== highestWeaponRank) {
+        if (profCat === 'auto' && wProfRank !== highestWeaponRank) {
             noteParts.push(`${w.prof || 'weapon'} prof: ${RANK_LABEL[wProfRank] || 'U'}`);
         }
 
@@ -108,6 +112,9 @@ export function mapWeapons(build, lookup, modsByAttr, level, sheet) {
         }
 
         fields[`weapon-${slot}-name`] = w.display || w.name || '';
+        sources[`weapon-${slot}-type`] = useRanged ? 'ranged' : 'melee';
+        sources[`weapon-${slot}-attr-select`] = useRanged ? 'dex' : 'str';
+        sources[`weapon-${slot}-prof-cat`] = profCat;
         sources[`weapon-${slot}-attack-item`] = Number(w.pot) || 0;
         sources[`weapon-${slot}-notes`] = noteParts.join(', ');
         fields[`weapon-${slot}-damage`] = formattedDamage;

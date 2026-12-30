@@ -1005,14 +1005,19 @@
     #strikes {
         display: flex;
         flex-direction: column;
+        flex: 1;
+        min-height: 0;
         gap: 0.1cm;
     }
 
     .weapon-block {
         display: grid;
         grid-template-columns: 6.5fr 2fr 3fr 3.5fr;
-        grid-template-rows: repeat(3, auto);
+        grid-template-rows: auto auto 1fr;
         gap: 0.1cm;
+        flex: 1;
+        max-height: 2.05cm;
+        margin-bottom: auto;
     }
 
     .weapon-name,
@@ -1036,6 +1041,54 @@
     span[for='weapon-name'] {
         grid-column: 1;
         grid-row: 1;
+        display: flex;
+        align-items: baseline;
+    }
+
+    .weapon-type-select {
+        flex: 1;
+        width: 0;
+        min-width: 0;
+        font-size: inherit;
+        font-weight: inherit;
+        color: black;
+        border: none;
+        border-bottom: 1px solid currentColor;
+        padding: 0 2px 0 0;
+        cursor: pointer;
+        text-align: left;
+        text-align-last: left;
+    }
+
+    .weapon-prof-descriptor {
+        grid-column: 3;
+        grid-row: 1;
+        display: flex;
+        flex-wrap: nowrap;
+        white-space: nowrap;
+        align-items: baseline;
+        align-self: end;
+        margin-bottom: -3px;
+        gap: 0.2em;
+        font-size: 0.5em;
+        font-weight: bold;
+        line-height: 1.15;
+    }
+
+    .weapon-prof-select {
+        flex: 1;
+        width: 0;
+        min-width: 0;
+        padding: 0;
+        line-height: 1.15;
+        font-size: inherit;
+        font-weight: bold;
+        color: black;
+        border: none;
+        border-bottom: 1px solid currentColor;
+        cursor: pointer;
+        text-align: left;
+        text-align-last: left;
     }
 
     .weapon-name {
@@ -1081,8 +1134,16 @@
     }
 
     .weapon-block .calc-container input,
-    .weapon-block .calc-container label {
+    .weapon-block .calc-container label,
+    .weapon-block .calc-container select {
         width: 33%;
+    }
+
+    .weapon-block .calc-labels .key-attr-select:disabled {
+        color: black;
+        opacity: 1;
+        border-bottom-color: transparent;
+        cursor: default;
     }
 
     span[for='weapon-damage'] {
@@ -1107,11 +1168,11 @@
         grid-row: 3;
         grid-column: 1 / -1;
         display: flex;
+        align-items: center;
     }
 
     .weapon-notes .assistive-text {
         position: relative !important;
-        align-self: center;
     }
 
     .weapon-notes input {
