@@ -577,12 +577,17 @@
 
                             <!-- Weapon Name -->
                             <span class="weapon-input-descriptor" for="weapon-name">
-                                <select id="{{id}}-type" name="{{id}}-type" data-stat="{{id}}" data-calc="type"
-                                    class="weapon-type-select" aria-label="Weapon Type">
-                                    <option value="melee">Melee Weapon</option>
-                                    <option value="ranged">Ranged Weapon</option>
-                                    <option value="custom">Custom</option>
-                                </select>
+                                <span id="{{id}}-title" class="weapon-title">Melee Weapon</span>
+                                <button type="button" id="{{id}}-edit-btn" class="weapon-edit-btn"
+                                    aria-label="Edit weapon settings" aria-haspopup="true" aria-expanded="false"
+                                    aria-controls="{{id}}-popover" title="Edit weapon settings">
+                                    <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                        aria-hidden="true" focusable="false">
+                                        <path d="M16.5 3.5L20.5 7.5L7.5 20.5H3.5V16.5L16.5 3.5Z" />
+                                        <path d="M13.5 6.5L17.5 10.5" />
+                                    </svg>
+                                </button>
                             </span>
                             <input id="{{id}}-name" name="{{id}}-name" class="weapon-name" type="text" />
 
@@ -591,19 +596,6 @@
                                 <input id="{{id}}-attack-total" name="{{id}}-attack_total" data-stat="{{id}}"
                                     data-calc="total" class="attack-total-input" type="number" readonly />
                             </div>
-
-                            <span class="weapon-prof-descriptor">
-                                <span>Prof:</span>
-                                <select id="{{id}}-prof-cat" name="{{id}}-prof-cat" data-stat="{{id}}"
-                                    data-calc="prof-cat" class="weapon-prof-select" aria-label="Proficiency Category">
-                                    <option value="auto">Auto</option>
-                                    <option value="unarmed">Unarmed</option>
-                                    <option value="simple">Simple</option>
-                                    <option value="martial">Martial</option>
-                                    <option value="advanced">Advanced</option>
-                                    <option value="other">Other</option>
-                                </select>
-                            </span>
 
                             <div class="calc-container">
                                 <div class="calc-input-container">
@@ -618,15 +610,7 @@
                                 </div>
 
                                 <div class="calc-labels">
-                                    <select id="{{id}}-attr-select" name="{{id}}-attr-select" data-stat="{{id}}"
-                                        data-calc="attr-select" class="key-attr-select" aria-label="Weapon Attribute">
-                                        <option value="str">Str</option>
-                                        <option value="dex">Dex</option>
-                                        <option value="con">Con</option>
-                                        <option value="int">Int</option>
-                                        <option value="wis">Wis</option>
-                                        <option value="cha">Cha</option>
-                                    </select>
+                                    <label id="{{id}}-attr-label">{{attr}}</label>
                                     <label>Prof</label>
                                     <label>Item</label>
                                 </div>
@@ -645,6 +629,66 @@
                                 <input id="{{id}}-notes" name="{{id}}-notes" data-stat="{{id}}" data-calc="notes"
                                     type="text" />
                             </span>
+
+                            <!-- Weapon Settings Popover -->
+                            <div id="{{id}}-popover" class="weapon-popover" role="dialog"
+                                aria-label="Weapon settings" hidden>
+                                <div class="weapon-popover-header">
+                                    <span class="weapon-popover-title">Weapon Settings</span>
+                                    <button type="button" class="weapon-popover-close"
+                                        aria-label="Close weapon settings">&times;</button>
+                                </div>
+                                <div class="weapon-popover-fields">
+                                    <label class="weapon-popover-field" for="{{id}}-type">
+                                        <span>Type</span>
+                                        <div class="weapon-popover-select-wrap">
+                                            <select id="{{id}}-type" name="{{id}}-type" data-stat="{{id}}"
+                                                data-calc="type" class="weapon-popover-select" aria-label="Weapon Type">
+                                                <option value="melee">Melee Weapon</option>
+                                                <option value="ranged">Ranged Weapon</option>
+                                                <option value="custom">Custom</option>
+                                            </select>
+                                        </div>
+                                    </label>
+                                    <label class="weapon-popover-field" for="{{id}}-prof-cat">
+                                        <span>Proficiency</span>
+                                        <div class="weapon-popover-select-wrap">
+                                            <select id="{{id}}-prof-cat" name="{{id}}-prof-cat" data-stat="{{id}}"
+                                                data-calc="prof-cat" class="weapon-popover-select"
+                                                aria-label="Proficiency Category">
+                                                <option value="auto">Auto</option>
+                                                <option value="unarmed">Unarmed</option>
+                                                <option value="simple">Simple</option>
+                                                <option value="martial">Martial</option>
+                                                <option value="advanced">Advanced</option>
+                                                <option value="other">Other</option>
+                                            </select>
+                                        </div>
+                                    </label>
+                                    <label class="weapon-popover-field weapon-popover-attr-field"
+                                        for="{{id}}-attr-select" hidden>
+                                        <span>Attribute</span>
+                                        <div class="weapon-popover-select-wrap">
+                                            <select id="{{id}}-attr-select" name="{{id}}-attr-select" data-stat="{{id}}"
+                                                data-calc="attr-select" class="weapon-popover-select"
+                                                aria-label="Weapon Attribute">
+                                                <option value="str">Str</option>
+                                                <option value="dex">Dex</option>
+                                                <option value="con">Con</option>
+                                                <option value="int">Int</option>
+                                                <option value="wis">Wis</option>
+                                                <option value="cha">Cha</option>
+                                            </select>
+                                        </div>
+                                    </label>
+                                </div>
+                                <div class="weapon-popover-actions">
+                                    <button type="button"
+                                        class="weapon-popover-btn weapon-popover-cancel">Cancel</button>
+                                    <button type="button"
+                                        class="weapon-popover-btn weapon-popover-apply">Apply</button>
+                                </div>
+                            </div>
                         </div>
                     </template>
 

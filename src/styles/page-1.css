@@ -1011,6 +1011,7 @@
     }
 
     .weapon-block {
+        position: relative;
         display: grid;
         grid-template-columns: 6.5fr 2fr 3fr 3.5fr;
         grid-template-rows: auto auto 1fr;
@@ -1018,6 +1019,10 @@
         flex: 1;
         max-height: 2.05cm;
         margin-bottom: auto;
+
+        &.is-popover-open {
+            z-index: 20;
+        }
     }
 
     .weapon-name,
@@ -1042,53 +1047,39 @@
         grid-column: 1;
         grid-row: 1;
         display: flex;
-        align-items: baseline;
-    }
-
-    .weapon-type-select {
-        flex: 1;
-        width: 0;
-        min-width: 0;
-        font-size: inherit;
-        font-weight: inherit;
-        color: black;
-        border: none;
-        border-bottom: 1px solid currentColor;
-        padding: 0 2px 0 0;
-        cursor: pointer;
-        text-align: left;
-        text-align-last: left;
-    }
-
-    .weapon-prof-descriptor {
-        grid-column: 3;
-        grid-row: 1;
-        display: flex;
-        flex-wrap: nowrap;
-        white-space: nowrap;
-        align-items: baseline;
-        align-self: end;
-        margin-bottom: -3px;
+        align-items: center;
+        justify-content: space-between;
         gap: 0.2em;
-        font-size: 0.5em;
-        font-weight: bold;
-        line-height: 1.15;
     }
 
-    .weapon-prof-select {
+    .weapon-title {
         flex: 1;
-        width: 0;
         min-width: 0;
-        padding: 0;
-        line-height: 1.15;
-        font-size: inherit;
-        font-weight: bold;
-        color: black;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .weapon-edit-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        padding: 1px 2px;
         border: none;
-        border-bottom: 1px solid currentColor;
+        border-radius: 2px;
+        background: transparent;
+        color: #000;
         cursor: pointer;
-        text-align: left;
-        text-align-last: left;
+
+        &:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 1.5px var(--focus-ring);
+        }
+
+        @media print {
+            display: none;
+        }
     }
 
     .weapon-name {
@@ -1134,16 +1125,8 @@
     }
 
     .weapon-block .calc-container input,
-    .weapon-block .calc-container label,
-    .weapon-block .calc-container select {
+    .weapon-block .calc-container label {
         width: 33%;
-    }
-
-    .weapon-block .calc-labels .key-attr-select:disabled {
-        color: black;
-        opacity: 1;
-        border-bottom-color: transparent;
-        cursor: default;
     }
 
     span[for='weapon-damage'] {
@@ -1177,6 +1160,193 @@
 
     .weapon-notes input {
         margin: unset !important;
+    }
+
+    .weapon-popover {
+        --popover-border: 1.5px;
+        --popover-border-thick: 2px;
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 60%;
+        min-width: 5.4cm;
+        z-index: 20;
+        display: flex;
+        flex-direction: column;
+        gap: 0.14cm;
+        padding: 0.18cm 0.22cm;
+        box-sizing: border-box;
+        background: #fff;
+        border: var(--popover-border-thick) solid var(--color-base-brown);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+
+        &[hidden] {
+            display: none;
+        }
+
+        @media screen and (min-width: 1080px) {
+            --popover-border: 1.2px;
+            --popover-border-thick: 1.6px;
+        }
+
+        @media screen and (min-width: 1280px) {
+            --popover-border: 1px;
+            --popover-border-thick: 1.33px;
+        }
+
+        @media print {
+            display: none;
+        }
+    }
+
+    .weapon-popover-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 0.08cm;
+        border-bottom: var(--popover-border-thick) solid var(--color-header-green);
+    }
+
+    .weapon-popover-title {
+        font-size: 0.68em;
+        font-weight: 700;
+        color: var(--color-header-green);
+        letter-spacing: 0.02em;
+    }
+
+    .weapon-popover-close {
+        width: 18px;
+        height: 18px;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--color-header-green);
+        font-size: 0.95em;
+        line-height: 1;
+        cursor: pointer;
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+
+        &:hover {
+            background: rgba(0, 42, 23, 0.08);
+            border-color: var(--color-base-brown-50pct);
+        }
+
+        &:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 2px var(--focus-ring);
+        }
+    }
+
+    .weapon-popover-fields {
+        display: flex;
+        flex-direction: column;
+        gap: 0.1cm;
+    }
+
+    .weapon-popover-field {
+        display: grid;
+        grid-template-columns: 4.8em 1fr;
+        align-items: center;
+        gap: 0.15cm;
+        font-size: 0.65em;
+        font-weight: 700;
+        color: var(--color-base-brown);
+
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    .weapon-popover-select-wrap {
+        position: relative;
+
+        &::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            right: 0.45em;
+            width: 4px;
+            height: 4px;
+            border-right: var(--popover-border) solid var(--color-base-brown);
+            border-bottom: var(--popover-border) solid var(--color-base-brown);
+            transform: translateY(-65%) rotate(45deg);
+            pointer-events: none;
+        }
+    }
+
+    .weapon-popover-select {
+        width: 100%;
+        padding: 2px 1.4em 2px 5px;
+        font-size: 1em;
+        font-weight: 600;
+        color: #1a1a1a;
+        background: #fff;
+        border: var(--popover-border) solid var(--color-base-brown);
+        cursor: pointer;
+        transition: border-color 0.15s ease;
+
+        &:hover {
+            border-color: var(--color-header-green);
+        }
+
+        &:focus-visible {
+            outline: none;
+            border-color: var(--color-header-green);
+            box-shadow: 0 0 0 2px var(--focus-ring);
+        }
+    }
+
+    .weapon-popover-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.14cm;
+        margin-top: 0.04cm;
+    }
+
+    .weapon-popover-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        padding: 3px 8px;
+        box-sizing: border-box;
+        border: var(--popover-border) solid var(--color-base-brown);
+        background: #fff;
+        color: #1a1a1a;
+        font-family: inherit;
+        font-size: 0.65em;
+        font-weight: 600;
+        line-height: 1.2;
+        cursor: pointer;
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+
+        &:hover {
+            background: rgba(111, 71, 62, 0.08);
+            border-color: var(--color-header-green);
+        }
+
+        &:active {
+            background: rgba(111, 71, 62, 0.16);
+        }
+
+        &:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 2px var(--focus-ring);
+        }
+    }
+
+    .weapon-popover-apply {
+        background: var(--color-header-green);
+        border-color: var(--color-header-green);
+        color: #fff;
+
+        &:hover {
+            background: var(--color-base-brown);
+            border-color: var(--color-base-brown);
+        }
     }
 
     /* #endregion */
