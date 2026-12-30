@@ -45,7 +45,32 @@ function handleFieldUpdate(target) {
     scheduleSave(engine);
 }
 
+function resetDOMToDefaults() {
+    document.querySelectorAll('input, textarea, select').forEach(el => {
+        if (el.closest('[data-no-save]')) return;
+
+        if (el.tagName === 'SELECT') {
+            let hasDefault = false;
+            for (const opt of el.options) {
+                opt.selected = opt.defaultSelected;
+                if (opt.defaultSelected) hasDefault = true;
+            }
+            if (!hasDefault && el.options.length > 0) {
+                el.selectedIndex = 0;
+            }
+        } else if (el.type === 'checkbox' || el.type === 'radio') {
+            el.checked = el.defaultChecked;
+        } else if (!['button', 'submit', 'reset', 'image', 'file'].includes(el.type)) {
+            el.value = el.defaultValue;
+        }
+    });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+    // Clear any browser-restored form values (e.g. iPad Safari reload/history restoration)
+    // before modules read initial values and initStorage captures defaultSnapshot.
+    resetDOMToDefaults();
+
     // Initialize global root inputs (Tier 0)
     const levelInput = document.getElementById('level');
     const initialLevel = Number(levelInput?.value) || 1;
@@ -79,4 +104,5 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     window.addEventListener('beforeunload', () => saveSheetNow(engine));
+    window.addEventListener('pagehide', () => saveSheetNow(engine));
 });

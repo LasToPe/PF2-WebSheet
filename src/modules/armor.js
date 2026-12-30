@@ -140,7 +140,8 @@ function initShield(engine) {
             { key: 'shield-max-hp', input: maxHpInput },
             { key: 'shield-hp', input: hpInput },
         ].forEach(({ key, input }) => {
-            if (!input || document.activeElement === input) return;
+            if (!input) return;
+            if (isActive && document.activeElement === input) return;
             input.disabled = !isActive;
             input.value = isActive ? (engine.get(key) ?? '') : '';
         });

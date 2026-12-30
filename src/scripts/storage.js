@@ -443,6 +443,10 @@ export function buildSavePayload(engine, id = activeCharacterId, createdAt = nul
 export function applyLoadedSheet(data, engine) {
   if (!data) return;
 
+  if (document.activeElement instanceof HTMLElement && !document.activeElement.closest('[data-no-save]')) {
+    document.activeElement.blur();
+  }
+
   const { payload } = normalizeSheetPayload(data, {
     id: data.id ?? null,
     preserveTimestamps: true,
