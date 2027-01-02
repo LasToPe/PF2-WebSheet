@@ -100,6 +100,10 @@
         padding: 0;
         text-align: center;
         position: relative;
+
+        &:focus-visible {
+            background-color: transparent;
+        }
     }
 
     #xp-container {
@@ -377,6 +381,10 @@
         text-align: center;
         font-size: 1.3em;
         padding: 0 0 0 8px;
+
+        &:focus-visible {
+            background-color: transparent;
+        }
     }
 
     .calc-input-container.armor>input,
@@ -431,6 +439,10 @@
         padding: 0 0 0 1px;
         text-align: center;
         font-size: 1.2em;
+
+        &:focus-visible {
+            background-color: transparent;
+        }
     }
 
     .shield-stat-label {
@@ -632,6 +644,10 @@
         position: relative;
         text-align: center;
         padding: 0;
+
+        &:focus-visible {
+            background-color: transparent;
+        }
     }
 
     #current-hp-input {

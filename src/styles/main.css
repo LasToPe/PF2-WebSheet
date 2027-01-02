@@ -110,6 +110,14 @@ page :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select):not
     background-color: var(--focus-bg);
 }
 
+page .basic-input-container:has(> :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select):not([readonly]):focus-visible) {
+    background-color: var(--focus-bg);
+}
+
+page .basic-input-container > :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select):not([readonly]):focus-visible {
+    background-color: transparent;
+}
+
 /* #endregion */
 
 /* #region Shared Component: Block Heading */
