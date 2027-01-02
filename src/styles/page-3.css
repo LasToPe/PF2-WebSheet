@@ -249,17 +249,9 @@
         pointer-events: none;
     }
 
-    .radio-marker {
+    .action-type-option .bubble-marker {
         width: 0.5rem;
         height: 0.5rem;
-        border: 1px solid var(--color-base-brown);
-        border-radius: 50%;
         display: inline-block;
-        background-color: #ffffff;
-        box-sizing: border-box;
-    }
-
-    .action-type-option input[type="radio"]:checked+.radio-marker {
-        background-color: var(--color-base-brown);
     }
 }

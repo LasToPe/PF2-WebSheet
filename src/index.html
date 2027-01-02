@@ -273,10 +273,11 @@
                     </span>
                     <div class="attribute-label-and-partial">
                         <label class="attribute-label">{{label}}</label>
-                        <span class="partial-boost-container">
+                        <label class="partial-boost-container">
                             <input type="checkbox" id="{{id}}-partial-boost" name="{{id}}-partial-boost">
-                            <label for="{{id}}-partial-boost">Partial Boost</label>
-                        </span>
+                            <span class="bubble-marker bubble-sm"></span>
+                            <span>Partial Boost</span>
+                        </label>
                     </div>
                 </div>
             </template>
@@ -1011,7 +1012,7 @@
                         <input type="text" id="{{id}}-description" name="{{id}}-description" class="item-desc-input" />
                         <span class="invested-cell">
                             <input id="{{id}}-invested" name="{{id}}-invested" data-stat="invested" data-calc="invested"
-                                type="checkbox" />
+                                type="checkbox" class="bubble-input bubble-sm" />
                         </span>
                         <input type="number" id="{{id}}-bulk" name="{{id}}-bulk" data-stat="bulk" data-calc="bulk"
                             class="item-bulk-input" />
@@ -1225,14 +1226,14 @@
                         <div class="reaction-selector">
                             <label class="action-type-option">
                                 <input type="radio" id="{{id}}-type-free" name="{{id}}-type" value="free" />
-                                <span class="radio-marker"></span>
+                                <span class="bubble-marker bubble-sm"></span>
                                 <svg class="action-icon free-action">
                                     <use href="#icon-free-action"></use>
                                 </svg>
                             </label>
                             <label class="action-type-option">
                                 <input type="radio" id="{{id}}-type-reaction" name="{{id}}-type" value="reaction" />
-                                <span class="radio-marker"></span>
+                                <span class="bubble-marker bubble-sm"></span>
                                 <svg class="action-icon reaction">
                                     <use href="#icon-reaction"></use>
                                 </svg>
@@ -1323,12 +1324,12 @@
                         <div class="caster-type-selector">
                             <label class="caster-radio-option">
                                 <input type="radio" id="caster-type-prepared" name="caster-type" value="prepared">
-                                <span class="radio-marker"></span>
+                                <span class="bubble-marker"></span>
                                 <span>Prepared Caster</span>
                             </label>
                             <label class="caster-radio-option">
                                 <input type="radio" id="caster-type-spontaneous" name="caster-type" value="spontaneous">
-                                <span class="radio-marker"></span>
+                                <span class="bubble-marker"></span>
                                 <span>Spontaneous Caster</span>
                             </label>
                         </div>
@@ -1635,7 +1636,7 @@
                 <input type="text" id="{{id}}-name" name="{{id}}-name" class="spell-cell-name">
                 <input type="text" id="{{id}}-actions" name="{{id}}-actions" class="spell-cell-actions">
                 <span class="prep-cell">
-                    <input type="checkbox" id="{{id}}-prep" name="{{id}}-prep">
+                    <input type="checkbox" id="{{id}}-prep" name="{{id}}-prep" class="bubble-input bubble-sm">
                 </span>
             </div>
         </template>

@@ -278,40 +278,23 @@
 
     .partial-boost-container {
         position: relative;
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        padding-left: 4px;
+        font-size: 0.6em;
+        cursor: pointer;
     }
 
     .partial-boost-container>input[type="checkbox"] {
         opacity: 0;
         position: absolute;
+        pointer-events: none;
     }
 
-    .partial-boost-container>input[type="checkbox"]+label {
-        position: relative;
-        cursor: pointer;
-        display: block;
-        padding-left: calc(2 * 4px + 0.7em);
-        font-size: 0.6em;
-
-        &::before,
-        &::after {
-            content: "";
-            left: 4px;
-            bottom: 0.2em;
-            width: 0.7em;
-            height: 0.7em;
-            border: 0.7px solid black;
-            border-radius: 50%;
-            position: absolute;
-        }
-
-        &::after {
-            background-color: var(--color-base-brown);
-            opacity: 0;
-        }
-    }
-
-    .partial-boost-container>input[type="checkbox"]:checked+label::after {
-        opacity: 1;
+    .partial-boost-container .bubble-marker {
+        width: 0.8em;
+        height: 0.8em;
     }
 
     /* #endregion */

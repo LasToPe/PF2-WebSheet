@@ -120,6 +120,47 @@ page .basic-input-container > :is(input:not([type="checkbox"]):not([type="radio"
 
 /* #endregion */
 
+/* #region Shared Component: Bubble Checkboxes & Radios */
+
+.bubble-marker,
+.bubble-input {
+    --bubble-border-width: 1.5px;
+    --bubble-ring-width: 1.5px;
+    box-sizing: border-box;
+    border: var(--bubble-border-width) solid black;
+    border-radius: 50%;
+    background-color: #ffffff;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: border-color 0.15s ease;
+}
+
+.bubble-input {
+    appearance: none;
+    -webkit-appearance: none;
+    margin: 0;
+    padding: 0;
+}
+
+.bubble-sm {
+    --bubble-border-width: 1px;
+    --bubble-ring-width: 1px;
+}
+
+input:checked + .bubble-marker,
+.bubble-input:checked {
+    background-color: var(--color-base-brown);
+    box-shadow: inset 0 0 0 var(--bubble-ring-width) #ffffff;
+}
+
+input:focus-visible + .bubble-marker,
+.bubble-input:focus-visible {
+    outline: 1.5px solid var(--color-header-green);
+    outline-offset: 1px;
+}
+
+/* #endregion */
+
 /* #region Shared Component: Block Heading */
 
 .block-heading {

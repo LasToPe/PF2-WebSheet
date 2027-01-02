@@ -326,45 +326,9 @@
         height: 100%;
     }
 
-    .invested-cell input[type="checkbox"] {
-        appearance: none;
-        -webkit-appearance: none;
+    .invested-cell .bubble-input {
         width: 10px;
         height: 10px;
-        border: 1px solid var(--color-base-brown);
-        /* Reused token */
-        background-color: #ffffff;
-        cursor: pointer;
-        margin: 0;
-        padding: 0;
-        display: grid;
-        place-content: center;
-        transition: background-color 0.15s ease;
-    }
-
-    .invested-cell input[type="checkbox"]::after {
-        content: "";
-        width: 6px;
-        height: 6px;
-        background-color: var(--color-base-brown);
-        /* Reused token */
-        opacity: 0;
-        transition: opacity 0.1s ease;
-    }
-
-    .invested-cell input[type="checkbox"]:checked::after {
-        opacity: 1;
-    }
-
-    .invested-cell input[type="checkbox"]:hover {
-        border-color: var(--color-header-green);
-        /* Reused token */
-    }
-
-    .invested-cell input[type="checkbox"]:focus-visible {
-        outline: 1.5px solid var(--color-header-green);
-        /* Reused token */
-        outline-offset: 1px;
     }
 
     /* Bulk Sub-Section */
